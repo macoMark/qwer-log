@@ -3,10 +3,11 @@ const { Pool } = require('pg');
 const path = require('path');
 
 // Configuration
-// NOTE: Encoding password to handle special characters like '!'
-const password = encodeURIComponent('grunika!1002');
-// Pooler connection string (port 6543)
-const connectionString = `postgresql://postgres.rwelakybmszgsesspkow:${password}@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres`;
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+    throw new Error('DATABASE_URL is not set. Add it to .env before running the migration.');
+}
 
 const pgPool = new Pool({
     connectionString,

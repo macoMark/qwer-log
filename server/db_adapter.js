@@ -1,14 +1,12 @@
 const { Pool } = require('pg');
-require('dotenv').config();
+const path = require('path');
+// Load the root .env no matter which folder the script is started from
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-// Default to the pooler string we used
-// In production (Vercel), we should set DATABASE_URL env var
-const connectionString = process.env.DATABASE_URL || 'postgresql://postgres.rwelakybmszgsesspkow:grunika!1002@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres';
-
-// Handle encoded password in code if needed, but here we paste the working string
-// Note: User provided 'grunika!1002', special chars need encoding in URI if not already.
-// We used encodeURIComponent('grunika!1002') -> 'grunika!1002' (Wait, ! is safe-ish but let's be safe)
-// Let's use the exact string we constructed in migration script, but generic.
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+    throw new Error('DATABASE_URL is not set. Add it to .env (local) or the Vercel environment variables.');
+}
 
 const pool = new Pool({
     connectionString: connectionString,
