@@ -569,6 +569,12 @@ body.dark .icon-btn {
   border-color: rgba(234, 179, 8, 0.2);
 }
 
+.tag.self_planned {
+  background-color: rgba(225, 29, 72, 0.1);
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.2);
+}
+
 .tag.anniversary {
   background-color: rgba(239, 68, 68, 0.1);
   color: #ef4444;
@@ -640,6 +646,12 @@ body.dark .tag.busking {
   background-color: rgba(234, 179, 8, 0.2);
   color: #facc15;
   border-color: rgba(234, 179, 8, 0.3);
+}
+
+body.dark .tag.self_planned {
+  background-color: rgba(225, 29, 72, 0.2);
+  color: #fb7185;
+  border-color: rgba(225, 29, 72, 0.3);
 }
 
 body.dark .tag.anniversary {

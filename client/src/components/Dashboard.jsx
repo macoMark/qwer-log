@@ -216,6 +216,7 @@ function Dashboard({ user, onLogout }) {
         showcase: '쇼케이스',
         sponsor: '행사',
         busking: '버스킹',
+        self_planned: '자체기획',
         univ_fest: '대학축제',
         univ_festival: '대학축제',
         festival: '페스티벌',
@@ -420,7 +421,7 @@ function Dashboard({ user, onLogout }) {
                                         {monthEvents.map(ev => {
                                             const isAttended = attendance[ev.id]?.status
                                             const review = attendance[ev.id]?.review_text
-                                            const specialTypes = ['concert', 'fansign', 'overseas', 'broadcast', 'showcase', 'sponsor', 'busking', 'festival', 'anniversary', 'univ_festival', 'awards']
+                                            const specialTypes = ['concert', 'fansign', 'overseas', 'broadcast', 'showcase', 'sponsor', 'busking', 'self_planned', 'festival', 'anniversary', 'univ_festival', 'awards']
                                             const typeClass = specialTypes.includes(ev.type) ? ev.type : 'general'
 
                                             return (

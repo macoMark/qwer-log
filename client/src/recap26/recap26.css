@@ -1,0 +1,15 @@
+/* 2025 리캡이 쓰는 tailwind가 태그 기본 모양을 바꿔 놓을 수 있어서, 시안과 같은 기본값으로 되돌린다 */
+.r26 { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; word-break: keep-all; -webkit-tap-highlight-color: transparent; line-height: normal; color: #17131a; font-family: 'Noto Sans KR', sans-serif; -webkit-text-size-adjust: 100%; }
+.r26 *, .r26 *::before, .r26 *::after { box-sizing: content-box; }
+.r26 button, .r26 input { box-sizing: border-box; font-family: inherit; }
+.r26 button { cursor: pointer; line-height: normal; letter-spacing: normal; }
+.r26 img, .r26 svg, .r26 iframe { display: inline; vertical-align: baseline; max-width: none; }
+.r26 svg { overflow: hidden; }
+.r26 h1, .r26 h2, .r26 p, .r26 dl, .r26 dd, .r26 ol, .r26 ul { margin: 0; padding: 0; }
+.r26 ol, .r26 ul { list-style: none; }
+.r26-card { position: absolute; left: 0; top: 0; width: 390px; height: 693px; overflow: hidden; contain: layout paint style; }
+.r26-off { pointer-events: none; }
+.r26-off *, .r26-off *::before { animation-play-state: paused !important; }
+
+@font-face { font-family: 'QL Jalnan'; src: url(/assets/r26/font/Jalnan.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'QL Partial'; src: url(/assets/r26/font/PartialSans.woff2) format('woff2'); font-display: swap; }
