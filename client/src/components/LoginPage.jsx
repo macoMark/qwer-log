@@ -1,158 +1,69 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+
+const login = (username, password) => fetch('/api/auth/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username, password }),
+})
 
 function LoginPage({ onLogin }) {
-    const [isLogin, setIsLogin] = useState(true)
-    const [username, setUsername] = useState('')
-    const [password, setPassword] = useState('')
-    const [error, setError] = useState('')
+  const newId = useLocation().state?.id || '' // 방금 가입한 아이디
+  const [username, setUsername] = useState(newId)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const pw = useRef(null)
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-        setError('')
-        const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup'
+  useEffect(() => { if (newId) pw.current.focus() }, [newId])
 
-        try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            })
-            const data = await res.json()
-
-            if (res.ok) {
-                if (isLogin) {
-                    onLogin(data.user)
-                } else {
-                    alert('Signup successful! Please login.')
-                    setIsLogin(true)
-                }
-            } else {
-                if (isLogin) {
-                    setError('일치하는 회원 정보가 없습니다.')
-                } else {
-                    setError(data.error || 'Something went wrong')
-                }
-            }
-        } catch (err) {
-            setError('Failed to connect to server')
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (busy) return
+    setError('')
+    setBusy(true)
+    try {
+      let res = await login(username, password)
+      // 휴대폰 자동 완성이 아이디 뒤에 빈칸을 붙이기도 한다
+      if (res.status === 401 && username !== username.trim()) res = await login(username.trim(), password)
+      if (res.ok) {
+        onLogin((await res.json()).user)
+        return
+      }
+      setError(res.status < 500 ? '일치하는 회원 정보가 없습니다.' : '잠시 후 다시 시도해주세요.')
+    } catch {
+      setError('잠시 후 다시 시도해주세요.')
     }
+    setBusy(false)
+  }
 
-    // Dynamic classes based on mode
-    const containerClass = isLogin ? "bg-mesh" : "bg-mesh-signup"
-    const wrapperClass = isLogin ? "" : "signup-mode"
-    const titleText = isLogin ? "IDOL-LOG" : "회원가입"
-    const buttonText = isLogin ? "로그인" : "회원가입"
-    const linkText = isLogin ? "회원가입" : "로그인"
-    const linkPreText = isLogin ? "아직 계정이 없으신가요? " : "이미 계정이 있다면? "
-    const loginLinkText = isLogin ? "회원가입" : "로그인"
-    const iconName = isLogin ? "arrow_forward" : "person_add"
+  const change = set => e => {
+    set(e.target.value)
+    setError('')
+  }
 
-    return (
-        <div className={`${containerClass} ${wrapperClass}`}>
-            <div className="login-container">
-                {/* Logo Area */}
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
-                    <img src="/assets/logo.png" alt="QWER LOG" style={{ width: '200px', objectFit: 'contain' }} />
-                </div>
-
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    {/* ID Input */}
-                    <div className="input-group">
-                        <span className="material-symbols-outlined input-icon">person</span>
-                        <input
-                            className="login-input"
-                            type="text"
-                            placeholder="아이디"
-                            value={username}
-                            onChange={(e) => {
-                                setUsername(e.target.value)
-                                if (error) setError('')
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') handleSubmit(e)
-                            }}
-                        />
-                    </div>
-
-                    {/* Password Input */}
-                    <div className="input-group">
-                        <span className="material-symbols-outlined input-icon">lock</span>
-                        <input
-                            className="login-input"
-                            type="password"
-                            placeholder="비밀번호 (4글자)"
-                            maxLength={4}
-                            value={password}
-                            onChange={(e) => {
-                                setPassword(e.target.value)
-                                if (error) setError('')
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') handleSubmit(e)
-                            }}
-                        // style={{ letterSpacing: '0.5em' }}
-                        />
-                    </div>
-                </div>
-
-                <div style={{ width: '100%', marginTop: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    {error && (
-                        <p className="error-msg animate-shake" style={{ width: '100%', marginBottom: '0.75rem', textAlign: 'center', color: '#ff0000', fontSize: '0.875rem', fontWeight: 600 }}>
-                            {error}
-                        </p>
-                    )}
-
-                    <button onClick={handleSubmit} className="login-action-btn">
-                        <span>{buttonText}</span>
-                        <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>{iconName}</span>
-                    </button>
-
-                    <p style={{ marginTop: '1.5rem', color: '#94a3b8', fontSize: '0.875rem', fontWeight: 500 }}>
-                        {linkPreText}
-                        <button
-                            className="signup-link"
-                            style={{ marginTop: 0, marginLeft: '0.25rem' }}
-                            onClick={() => { setIsLogin(!isLogin); setError('') }}
-                        >
-                            {loginLinkText}
-                        </button>
-                    </p>
-                </div>
-
-                {isLogin && (
-                    <div style={{ width: '100%', marginTop: '2.5rem', borderTop: '1px solid #e2e8f0', paddingTop: '1.5rem', textAlign: 'left' }}>
-                        <ul style={{ fontSize: '0.85rem', color: '#888888', paddingLeft: '1rem', listStyleType: 'disc', lineHeight: '1.6', margin: 0 }}>
-                            <li style={{ marginBottom: '0.25rem' }}>로그인 시 브라우저에서 비밀번호 유출 경고가 발생할 수 있습니다.</li>
-                            <li style={{ marginBottom: '0.25rem' }}>쉬운 비밀번호 (ex. 0000, 1234) 사용으로 인한 경고이며 실제로 일어나는 비밀번호 유출은 아니니 안심하세요.</li>
-                            <li>비밀번호는 개발자도 알지 못하도록 암호화되어 저장됩니다.</li>
-                        </ul>
-                    </div>
-                )}
-
-                {!isLogin && (
-                    <div style={{ width: '100%', marginTop: '2.5rem', borderTop: '1px solid #e2e8f0', paddingTop: '1.5rem', textAlign: 'left' }}>
-                        <ul style={{ fontSize: '0.85rem', color: '#888888', paddingLeft: '1rem', listStyleType: 'disc', lineHeight: '1.6', margin: 0 }}>
-                            <li style={{ marginBottom: '0.25rem' }}>문자와 숫자 4글자로 이루어진 비밀번호를 만들 수 있습니다.</li>
-                            <li style={{ marginBottom: '0.25rem' }}>비밀번호는 개발자도 알지 못하도록 암호화되어 저장됩니다.</li>
-                            <li style={{ marginBottom: '0.25rem' }}>비밀번호 찾기 기능이 제공되지 않습니다.</li>
-                            <li>
-                                비밀번호 분실 시 오픈채팅방으로 문의해주세요. {' '}
-                                <a
-                                    href="https://open.kakao.com/o/s3ujgxci"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{ textDecoration: 'underline', color: '#888888', cursor: 'pointer' }}
-                                >
-                                    [오픈채팅방 문의하기]
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                )}
-            </div>
-        </div>
-    )
+  return (
+    <div className="ql">
+      <main className="page login">
+        <img src="/assets/logo.png" alt="큐떱로그" />
+        <form className="card" onSubmit={handleSubmit}>
+          <input className="in" name="username" aria-label="아이디" placeholder="아이디" autoComplete="username" autoCapitalize="off" value={username} onChange={change(setUsername)} />
+          <input className="in" name="password" aria-label="비밀번호" placeholder="비밀번호 (4글자)" type="password" maxLength={4} autoComplete="current-password" ref={pw} value={password} onChange={change(setPassword)} />
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="wide pink">로그인</button>
+        </form>
+        <section className="card join">
+          <span>아직 계정이 없으신가요?</span>
+          <Link to="/signup" state={{ inApp: true }}>회원가입</Link>
+        </section>
+        <ul className="notes">
+          <li>로그인 시 브라우저에서 비밀번호 유출 경고가 발생할 수 있습니다.</li>
+          <li>쉬운 비밀번호 (ex. 0000, 1234) 사용으로 인한 경고이며 실제로 일어나는 비밀번호 유출은 아니니 안심하세요.</li>
+          <li>비밀번호는 개발자도 알지 못하도록 암호화되어 저장됩니다.</li>
+        </ul>
+      </main>
+    </div>
+  )
 }
 
 export default LoginPage

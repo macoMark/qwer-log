@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // 2025 리캡은 고치지 않고 그대로 둔다
+  globalIgnores(['dist', 'src/components/RecapPage.jsx']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

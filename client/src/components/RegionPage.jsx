@@ -1,0 +1,60 @@
+import { useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { SIDO, loadHome, saveHome } from '../recap26/home'
+import { useBack } from '../useBack'
+import { Check, Prev } from './icons'
+import Switch from './Switch'
+
+const initial = () => {
+  const home = loadHome()
+  const s = home && !home.none ? SIDO.findIndex(x => x[0] === home.sido) : 0
+  return { s, g: home && !home.none ? SIDO[s][1].findIndex(x => x[0] === home.name) : -1, none: !!home?.none }
+}
+
+// 2026 리캡을 처음 열 때 사는 곳을 고른다. 한 번 고르면 다시 묻지 않는다
+function RegionPage() {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  const back = useBack('/')
+  const [{ s, g, none }, set] = useState(initial)
+  const list = useRef(null)
+  const ok = none || g >= 0
+
+  const start = () => {
+    saveHome(none ? { none } : { sido: SIDO[s][0], name: SIDO[s][1][g][0] })
+    navigate('/recap/2026', { replace: true, state })
+  }
+
+  return (
+    <div className="ql">
+      <main className="page sub region">
+        <header className="sub-top">
+          <button type="button" className="round" aria-label="뒤로 가기" onClick={back}><Prev /></button>
+          <h1>사는 곳을 골라주세요</h1>
+        </header>
+        <section className={none ? 'places off' : 'places'}>
+          <div className="sido" role="listbox" aria-label="시도">
+            {SIDO.map(([name, places], i) => (
+              <button type="button" key={name} role="option" aria-selected={!none && i === s} onClick={() => {
+                set({ s: i, g: places.length === 1 ? 0 : -1, none: false })
+                list.current.scrollTop = 0
+              }}>{name}</button>
+            ))}
+          </div>
+          <div className="gu" role="listbox" aria-label="시군구" ref={list}>
+            {SIDO[s][1].map(([name], i) => (
+              <button type="button" key={name} role="option" aria-selected={!none && i === g} onClick={() => set({ s, g: i, none: false })}>{name}<Check size={20} /></button>
+            ))}
+          </div>
+        </section>
+        <section className="nowhere">
+          <span id="nowhere">해외에 살아요 / 선택하지 않을래요</span>
+          <Switch on={none} onChange={v => set({ s, g: -1, none: v })} aria-labelledby="nowhere" />
+        </section>
+        <button type="button" className="wide pink" disabled={!ok} onClick={start}>리캡 시작하기</button>
+      </main>
+    </div>
+  )
+}
+
+export default RegionPage
