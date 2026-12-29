@@ -1,4 +1,5 @@
 import Card, { Bars } from '../Card';
+import { img } from '../img';
 
 const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 @keyframes thanks-thhole{from{clip-path:circle(0 at 237.5px 422px)}to{clip-path:circle(640px at 237.5px 422px)}}
@@ -31,11 +32,12 @@ const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 .still{display:none}`;
 
 export default class Thanks extends Card {
+  static pics = () => ['w-bigcoin', 'w-c-lime', 'w-c-pink', 'w-cap-blue', 'w-cap-lime', 'w-heart', 'w-k-star', 'w-luggage', 'w-machine', 'w-megaphone', 'w-pack', 'w-slot', 'w-sneaker', 'w-toyplane'].map(img);
+
   constructor(props) {
     super(props);
     // 저장 화면으로 넘어가는 중인지
     this.state = { out: false };
-    this.ref = el => { this.el = el; };
   }
   componentWillUnmount() {
     clearTimeout(this.timer);
@@ -46,14 +48,13 @@ export default class Thanks extends Card {
   leave() {
     if (!this.state.out) {
       this.setState({ out: true });
-      this.timer = setTimeout(() => this.el && this.hop(this.el, 'next'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800);
+      this.timer = setTimeout(() => this.props.nav.next(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800);
     }
     return true;
   }
   cardVals() {
     const out = this.state.out;
     const v = {
-      ref: this.ref,
       out,
       show: out ? 'none' : 'thanks-thshow .12s linear both',
       rush: out ? 'thanks-thrush .78s cubic-bezier(.5,0,1,.6) both' : 'none',
@@ -65,11 +66,11 @@ export default class Thanks extends Card {
   }
 
   view(v) {
-    const { navDown, navMove, navUp, navTap, noDrag, out, rush, note, ref, box, words, show, goPrev, goNext, goClose } = v;
+    const { navDown, navMove, navUp, navTap, noDrag, out, rush, note, box, words, show, goPrev, goNext, goClose } = v;
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd21f', backgroundImage: 'conic-gradient(#ffc60a 25%, transparent 0 50%, #ffc60a 0 75%, transparent 0)', backgroundSize: '78px 78px', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd21f', backgroundImage: 'conic-gradient(#ffc60a 25%, transparent 0 50%, #ffc60a 0 75%, transparent 0)', backgroundSize: '78px 78px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <div data-warp aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: 'radial-gradient(circle at 50% 26%, rgba(255,220,200,.5), transparent 50%), linear-gradient(transparent 50%, rgba(120,0,0,.3)), repeating-conic-gradient(#f8432f 0 25%, #ef3522 0 50%) 0 0 / 78px 78px', backgroundOrigin: 'border-box' }} />
           <div aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: '#00a9f0', backgroundOrigin: 'border-box', animation: 'thanks-thhole .8s 0.05s cubic-bezier(.6,0,.9,.5) both' }} />
           <div aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: '#b4dc2c', backgroundOrigin: 'border-box', animation: 'thanks-thhole .8s 0.7s cubic-bezier(.6,0,.9,.5) both' }} />
@@ -109,7 +110,7 @@ export default class Thanks extends Card {
             <img src="/assets/r26/w-megaphone.webp" alt="" style={{ position: 'absolute', left: '196px', top: '572px', width: '170px', height: '160px', transform: 'rotate(8deg)' }} />
           </div>
           <p className="mv" style={{ position: 'absolute', left: '0', right: '0', top: '776px', margin: '0', textAlign: 'center', fontSize: '17px', lineHeight: '22px', fontWeight: 700, animation: note }}>다음 페이지에서 자랑용 이미지를 다운받을 수 있어요</p>
-          <div ref={ref} className="mv" style={{ position: 'absolute', left: '24px', top: '338px', width: '342px', height: '168px', boxSizing: 'border-box', background: '#ffffff', border: '3px solid #17131a', overflow: 'hidden', animation: box }}>
+          <div className="mv" style={{ position: 'absolute', left: '24px', top: '338px', width: '342px', height: '168px', boxSizing: 'border-box', background: '#ffffff', border: '3px solid #17131a', overflow: 'hidden', animation: box }}>
             <div className="mv" style={{ position: 'absolute', left: '50%', top: '50%', width: '336px', height: '162px', margin: '-81px 0 0 -168px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', textAlign: 'center', whiteSpace: 'nowrap', animation: words }}>
               <h1 aria-label="즐겨주셔서 감사합니다" style={{ margin: '0', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '33px', lineHeight: '40px' }}><span aria-hidden="true"><span className="mv" style={{ animation: show, animationDelay: '0.45s' }}>즐</span><span className="mv" style={{ animation: show, animationDelay: '0.49s' }}>겨</span><span className="mv" style={{ animation: show, animationDelay: '0.52s' }}>주</span><span className="mv" style={{ animation: show, animationDelay: '0.56s' }}>셔</span><span className="mv" style={{ animation: show, animationDelay: '0.59s' }}>서</span>{" "}<span className="mv" style={{ animation: show, animationDelay: '0.67s' }}>감</span><span className="mv" style={{ animation: show, animationDelay: '0.7s' }}>사</span><span className="mv" style={{ animation: show, animationDelay: '0.74s' }}>합</span><span className="mv" style={{ animation: show, animationDelay: '0.77s' }}>니</span><span className="mv" style={{ animation: show, animationDelay: '0.81s' }}>다</span></span></h1>
               <p aria-label="2027년도 QWER과 함께 재밌게 놀아요!" style={{ margin: '0', fontFamily: '\'QL Jalnan\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '22px', lineHeight: '32px' }}><span aria-hidden="true"><span className="mv" style={{ animation: show, animationDelay: '0.85s' }}>2</span><span className="mv" style={{ animation: show, animationDelay: '0.88s' }}>0</span><span className="mv" style={{ animation: show, animationDelay: '0.92s' }}>2</span><span className="mv" style={{ animation: show, animationDelay: '0.95s' }}>7</span><span className="mv" style={{ animation: show, animationDelay: '0.99s' }}>년</span><span className="mv" style={{ animation: show, animationDelay: '1.03s' }}>도</span>{" "}<span className="mv" style={{ animation: show, animationDelay: '1.1s' }}>Q</span><span className="mv" style={{ animation: show, animationDelay: '1.13s' }}>W</span><span className="mv" style={{ animation: show, animationDelay: '1.17s' }}>E</span><span className="mv" style={{ animation: show, animationDelay: '1.21s' }}>R</span><span className="mv" style={{ animation: show, animationDelay: '1.24s' }}>과</span>{" "}<span className="mv" style={{ animation: show, animationDelay: '1.31s' }}>함</span><span className="mv" style={{ animation: show, animationDelay: '1.35s' }}>께</span><br /><span className="mv" style={{ animation: show, animationDelay: '1.39s' }}>재</span><span className="mv" style={{ animation: show, animationDelay: '1.42s' }}>밌</span><span className="mv" style={{ animation: show, animationDelay: '1.46s' }}>게</span>{" "}<span className="mv" style={{ animation: show, animationDelay: '1.53s' }}>놀</span><span className="mv" style={{ animation: show, animationDelay: '1.57s' }}>아</span><span className="mv" style={{ animation: show, animationDelay: '1.6s' }}>요</span><span className="mv" style={{ animation: show, animationDelay: '1.64s' }}>!</span></span></p>

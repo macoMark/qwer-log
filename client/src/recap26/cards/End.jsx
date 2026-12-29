@@ -1,35 +1,47 @@
 import Card, { Bars } from '../Card';
+import { img } from '../img';
 
 const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 @keyframes end-pop{0%{transform:scale(0)}65%{transform:scale(1.12)}100%{transform:none}}
-@keyframes end-nudge{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(-7deg) scale(1.06)}}
 .r26 button:focus-visible{outline:4px solid #17131a;outline-offset:-6px;border-radius:24px}
 
 @media (prefers-reduced-motion:reduce){.r26 *{animation-duration:.01s !important;animation-delay:0s !important;transition:none !important}}`;
 
+// 키링이 많을수록 작게 건다
+const widthOf = n => (n < 3 ? 118 : n < 5 ? 112 : n < 8 ? 104 : n < 13 ? 86 : n < 16 ? 80 : 72);
+// 표의 글자 크기. 숫자와 빈칸은 글자의 0.62로 친다
+const sizeOf = t => {
+  const em = [...t].reduce((a, c) => a + (/[0-9,. ]/.test(c) ? 0.62 : 1), 0);
+  return em <= 7.6 ? 35 : em <= 9 ? 28 : 23;
+};
+
 export default class End extends Card {
+  static pics = d => ['bigring', ...d.keys.map(k => k.img)].map(img);
+
   constructor(props) {
     super(props);
     this.el = null;
     this.box = el => { this.el = el; };
   }
   componentDidMount() {
-    const W = 80, S = W / 320;
+    const n = this.props.d.keys.length, W = widthOf(n), S = W / 320;
     // 큰 고리: 중심과 철사 가운데까지의 반지름
     this.C = { x: 193, y: 206, R: 107.5 };
     this.W = W;
     this.S = S;
-    this.GAP = W * 0.2 / this.C.R; // 작은 고리끼리 철사 위에서 이보다 가까워지지 못한다
-    this.BODY = W * 0.12;          // 몸통끼리는 겹치되 이만큼은 비껴난다
+    this.GAP = W * (n > 12 ? 0.2 : 0.25) / this.C.R; // 작은 고리끼리 철사 위에서 이보다 가까워지지 못한다
+    this.BODY = W * (n > 12 ? 0.12 : 0.37); // 몸통끼리는 겹치되 이만큼은 비껴난다
     this.LEN = W * 0.8;             // 거는 점에서 몸통 가운데까지
-    this.every = 0.30;
+    const every = n < 8 ? Math.min(0.5, 3.4 / n) : n < 13 ? 0.36 : 0.3; // 하나씩 걸리는 간격(초)
     this.bob = { y: 0, v: 0 };
     this.t = 0;
     this.ks = [...this.el.querySelectorAll('[data-k]')].map((el, i) => ({
-      el, back: this.el.querySelector('[data-b="' + i + '"]'), at: 0.45 + i * this.every, on: 0,
+      el, back: this.el.querySelector('[data-b="' + i + '"]'), at: 0.45 + i * every, on: 0,
       y: -330, vy: 500, a: Math.PI - 0.1, va: 0, r: (i % 2 ? 1 : -1) * 0.22, vr: 0, cut: null,
+      over: this.props.d.keys[i].wide ? 56 * S : 0, // 가로로 넓은 그림은 고리가 그만큼 안쪽에 있다
     }));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // 저장용 그림은 다 걸리고 멎은 모습을 바로 그린다
+    if (this.props.still || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for (let i = 0; i < 2400; i++) this.step(1 / 240);
       this.draw();
       return;
@@ -126,11 +138,11 @@ export default class End extends Card {
       const half = [];
       for (let i = 0; i <= 12; i++) {
         const t = dir - Math.PI / 2 + i * Math.PI / 12;
-        half.push((px + Math.cos(t) * rr).toFixed(1) + 'px ' + (cy + Math.sin(t) * rr).toFixed(1) + 'px');
+        half.push((px + k.over + Math.cos(t) * rr).toFixed(1) + 'px ' + (cy + Math.sin(t) * rr).toFixed(1) + 'px');
       }
       half.push(half[0]);
       k.back.style.clipPath = 'polygon(' + half.join(',') + ')';
-      k.el.style.clipPath = 'polygon(evenodd,-30px -30px,' + (this.W + 30) + 'px -30px,' + (this.W + 30) + 'px 300px,-30px 300px,-30px -30px,' + half.join(',') + ')';
+      k.el.style.clipPath = 'polygon(evenodd,-30px -30px,' + (this.W + 60) + 'px -30px,' + (this.W + 60) + 'px 300px,-30px 300px,-30px -30px,' + half.join(',') + ')';
     });
   }
   // 다 걸리고 멎은 뒤부터 머무는 시간을 잰다
@@ -138,57 +150,47 @@ export default class End extends Card {
     return !!this.ks && this.t > this.ks[this.ks.length - 1].at + 1.6;
   }
   cardVals() {
-    return { box: this.box };
+    const { d } = this.props;
+    return {
+      rows: [
+        ['만난 횟수', d.n + '번'],
+        d.hours > 0 && ['함께한 시간', d.hours + '시간'],
+        ['최애 오프', d.types.title],
+        d.hasDistance && ['다닌 거리', '약 ' + d.km.toLocaleString('ko-KR') + 'km'],
+      ].filter(Boolean),
+    };
   }
 
   view(v) {
-    const { navDown, navMove, navUp, navTap, noDrag, box, goPrev, goNext, goClose } = v;
+    const { navDown, navMove, navUp, navTap, noDrag, rows, goPrev, goNext, goClose } = v;
+    const { keys } = this.props.d, w = widthOf(keys.length);
+    // 고리 뒤에 한 장, 앞에 한 장. 고리에 걸린 쪽 절반만 뒤로 보낸다
+    const pic = (k, i, side) => {
+      const wide = k.wide ? 1.35 : 1;
+      return <img key={side + i} {...{ [side]: i }} src={img(k.img)} alt="" style={{ position: 'absolute', left: (1 - wide) / 2 * w + 'px', top: '0', width: w * wide + 'px', height: Math.round(w * 500 / 320) + 'px', visibility: 'hidden', transformOrigin: `${(160 * wide + 1.5) * w / 320}px ${37 * w / 320}px`, filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />;
+    };
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 50% 26%, rgba(255,220,200,.5), transparent 50%), linear-gradient(transparent 50%, rgba(120,0,0,.3)), repeating-conic-gradient(#f8432f 0 25%, #ef3522 0 50%) 0 0 / 78px 78px', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 50% 26%, rgba(255,220,200,.5), transparent 50%), linear-gradient(transparent 50%, rgba(120,0,0,.3)), repeating-conic-gradient(#f8432f 0 25%, #ef3522 0 50%) 0 0 / 78px 78px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <h1 style={{ position: 'absolute', left: '0', right: '0', top: '40px', margin: '0', textAlign: 'center', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '34px', lineHeight: 1.1, color: '#ffffff' }}>2026 QWER RECAP</h1>
-          <div ref={box} style={{ position: 'absolute', left: '0', top: '26px', width: '390px', height: '0' }}>
-            <img data-b="0" src="/assets/r26/k-n20.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="1" src="/assets/r26/k-home-g.webp" alt="" style={{ position: 'absolute', left: '-14.0px', top: '0', width: '108.0px', height: '125px', visibility: 'hidden', transformOrigin: '54.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="2" src="/assets/r26/k-launcher-a.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="3" src="/assets/r26/k-guitar-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="4" src="/assets/r26/k-wrist-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="5" src="/assets/r26/k-cap.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="6" src="/assets/r26/k-suitcase.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="7" src="/assets/r26/k-camera.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="8" src="/assets/r26/k-mega.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="9" src="/assets/r26/k-clover-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="10" src="/assets/r26/k-pad.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="11" src="/assets/r26/k-baseball.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="12" src="/assets/r26/k-cal.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-b="13" src="/assets/r26/k-bus-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img src="/assets/r26/bigring.webp" alt="받은 키링 14개가 달린 고리" style={{ position: 'absolute', left: '70px', top: '81px', width: '250px', height: '250px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))', animation: 'end-pop .4s ease-out' }} />
-            <img data-k="0" src="/assets/r26/k-n20.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="1" src="/assets/r26/k-home-g.webp" alt="" style={{ position: 'absolute', left: '-14.0px', top: '0', width: '108.0px', height: '125px', visibility: 'hidden', transformOrigin: '54.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="2" src="/assets/r26/k-launcher-a.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="3" src="/assets/r26/k-guitar-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="4" src="/assets/r26/k-wrist-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="5" src="/assets/r26/k-cap.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="6" src="/assets/r26/k-suitcase.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="7" src="/assets/r26/k-camera.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="8" src="/assets/r26/k-mega.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="9" src="/assets/r26/k-clover-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="10" src="/assets/r26/k-pad.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="11" src="/assets/r26/k-baseball.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="12" src="/assets/r26/k-cal.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
-            <img data-k="13" src="/assets/r26/k-bus-g.webp" alt="" style={{ position: 'absolute', left: '0', top: '0', width: '80px', height: '125px', visibility: 'hidden', transformOrigin: '40.4px 9.3px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))' }} />
+          <div ref={this.box} style={{ position: 'absolute', left: '0', top: '26px', width: '390px', height: '0' }}>
+            {keys.map((k, i) => pic(k, i, 'data-b'))}
+            <img src={img('bigring')} alt={`받은 키링 ${keys.length}개가 달린 고리`} style={{ position: 'absolute', left: '70px', top: '81px', width: '250px', height: '250px', filter: 'drop-shadow(5px 8px 5px rgba(70,0,0,.42))', animation: 'end-pop .4s ease-out' }} />
+            {keys.map((k, i) => pic(k, i, 'data-k'))}
           </div>
-          <dl style={{ position: 'absolute', left: '-10px', right: '-10px', top: '540px', margin: '0', background: '#ffffff', border: '3px solid #17131a' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '60px', padding: '0 14px' }}><dt style={{ fontSize: '19px', fontWeight: 900 }}>만난 횟수</dt><dd style={{ margin: '0', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '35px', lineHeight: 1, whiteSpace: 'nowrap', animation: 'end-pop .35s 1.6s ease-out both' }}>23번</dd></div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '60px', padding: '0 14px', borderTop: '3px solid #17131a' }}><dt style={{ fontSize: '19px', fontWeight: 900 }}>함께한 시간</dt><dd style={{ margin: '0', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '35px', lineHeight: 1, whiteSpace: 'nowrap', animation: 'end-pop .35s 1.8s ease-out both' }}>41시간</dd></div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '60px', padding: '0 14px', borderTop: '3px solid #17131a' }}><dt style={{ fontSize: '19px', fontWeight: 900 }}>최애 오프</dt><dd style={{ margin: '0', fontFamily: '\'QL Jalnan\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '35px', lineHeight: 1, whiteSpace: 'nowrap', animation: 'end-pop .35s 2.0s ease-out both' }}>페스티벌</dd></div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '60px', padding: '0 14px', borderTop: '3px solid #17131a' }}><dt style={{ fontSize: '19px', fontWeight: 900 }}>다닌 거리</dt><dd style={{ margin: '0', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '35px', lineHeight: 1, whiteSpace: 'nowrap', animation: 'end-pop .35s 2.2s ease-out both' }}>약 3,420km</dd></div>
+          <dl style={{ position: 'absolute', left: '-10px', right: '-10px', top: 540 + (4 - rows.length) * 31 + 'px', margin: '0', background: '#ffffff', border: '3px solid #17131a' }}>
+            {rows.map(([name, value], i) => (
+              <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '60px', padding: '0 14px', borderTop: i ? '3px solid #17131a' : '0' }}>
+                <dt style={{ fontSize: '19px', fontWeight: 900 }}>{name}</dt>
+                <dd style={{ margin: '0', fontFamily: `'${/\d/.test(value) ? 'Bagel Fat One' : 'QL Jalnan'}', 'Noto Sans KR', sans-serif`, fontWeight: 400, fontSize: sizeOf(value) + 'px', lineHeight: 1, whiteSpace: 'nowrap', animation: `end-pop .35s ${(1.6 + i * 0.2).toFixed(1)}s ease-out both` }}>{value}</dd>
+              </div>
+            ))}
           </dl>
           <Bars nav={this.props.nav} on="#ffffff" off="rgba(255,255,255,0.35)" z={5} />
           <button type="button" data-nav="prev" onClick={goPrev} aria-label="이전 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
           <button type="button" data-nav="next" onClick={goNext} aria-label="다음 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '130px', top: '70px', width: '302.5px', height: '774px', pointerEvents: 'none' }} />
-          <button type="button" aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
+          <button type="button" data-ui aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
         </div></div>
       </>
     );
