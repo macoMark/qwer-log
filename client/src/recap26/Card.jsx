@@ -2,8 +2,9 @@ import { Component } from 'react';
 
 // 맨 위 진행 막대. 사람마다 카드 수가 달라서 재생기가 알려준 개수로 그린다. 지금 카드의 막대는 재생기가 직접 채운다
 export function Bars({ nav, on, off, z }) {
+  if (!nav) return null;
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', left: '-28px', right: '-28px', top: '14px', display: 'flex', gap: '5px', zIndex: z }}>
+    <div data-ui aria-hidden="true" style={{ position: 'absolute', left: '-28px', right: '-28px', top: '14px', display: 'flex', gap: '5px', zIndex: z }}>
       {Array.from({ length: nav.total }, (_, i) => (
         <span key={i} style={{ flex: 1, height: '3.6px', borderRadius: '4px', overflow: 'hidden', background: i < nav.index ? on : off }}>
           {i === nav.index && <span data-bar style={{ display: 'block', width: '0%', height: '100%', borderRadius: '3px', background: on }} />}
@@ -25,7 +26,11 @@ export function Bars({ nav, on, off, z }) {
     fwd()                한 단계 앞으로. 더 갈 단계가 없으면 false
     dragStart(p), dragMove(p, p0), dragEnd()
     static pics(d)       이 카드가 쓰는 그림 주소. 재생기가 미리 받는다
+  props.still이 있으면 저장용 그림이다. 움직임과 상호작용 없이 다 끝난 모습을 바로 그린다.
+  진행 막대, 닫기, 건너뛰기처럼 그림에 들어가면 안 되는 것에는 data-ui를 붙인다
 */
+const NONE = { index: 0, total: 1, prev() {}, next() {}, close() {} };
+
 export default class Card extends Component {
   spot(e) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -33,6 +38,7 @@ export default class Card extends Component {
   }
 
   render() {
+    if (this.props.still) return this.view({ ...this.cardVals(), goPrev: NONE.prev, goNext: NONE.next, goClose: NONE.close });
     const N = this.props.nav;
     N.card = this;
     const lift = () => {

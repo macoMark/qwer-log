@@ -71,9 +71,14 @@ app.post('/api/auth/login', (req, res) => {
 // ... Auth routes above
 
 // Event Routes
-// 2025년 일정만 내려준다. 2026년 일정은 새 화면을 공개할 때까지 이 사이트에 보이지 않아야 한다
+// 연도별 일정. 연도를 적지 않으면 2025년이다
 app.get('/api/events', (req, res) => {
-    db.all("SELECT * FROM events WHERE date LIKE '2025-%' ORDER BY date ASC", [], (err, rows) => {
+    const year = req.query.year || '2025';
+    if (!/^20\d\d$/.test(year)) {
+        return res.status(400).json({ error: 'Invalid year' });
+    }
+
+    db.all('SELECT * FROM events WHERE date LIKE ? ORDER BY date ASC, id ASC', [`${year}-%`], (err, rows) => {
         if (err) {
             return res.status(500).json({ error: err.message });
         }
@@ -89,7 +94,7 @@ app.get('/api/attendance', (req, res) => {
         return res.status(400).json({ error: 'UserId required' });
     }
 
-    db.all("SELECT event_id, status, review_text FROM attendance WHERE user_id = ?", [userId], (err, rows) => {
+    db.all("SELECT event_id, status FROM attendance WHERE user_id = ?", [userId], (err, rows) => {
         if (err) {
             return res.status(500).json({ error: err.message });
         }
@@ -125,52 +130,6 @@ app.post('/api/attendance', (req, res) => {
     });
 });
 
-// Review Routes
-app.post('/api/review', (req, res) => {
-    const { userId, eventId, reviewText } = req.body;
-
-    const sql = `
-        INSERT INTO attendance (user_id, event_id, review_text, status)
-        VALUES (?, ?, ?, 0) 
-        ON CONFLICT(user_id, event_id) DO UPDATE SET
-        review_text = excluded.review_text,
-        updated_at = CURRENT_TIMESTAMP
-        -- Preserve status if it exists. Wait, if I insert, status defaults to 0. 
-        -- If update, I shouldn't overwrite status with 0 if it was 1.
-        -- But ON CONFLICT UPDATE SET ... I can't easily reference 'old' status if I'm not careful.
-        -- Actually, DO UPDATE SET review_text = excluded.review_text ... 
-        -- status is NOT touched if I don't put it in SET. Correct.
-    `;
-
-    // However, if I INSERT (new row), status is 0 (default). That is fine. 
-    // What if the user didn't check in but wrote a review? Status 0 is fine.
-
-    // Wait, the SQL above sets status ONLY in VALUES. If conflict (update), it runs the DO UPDATE SET part.
-    // In UPDATE SET, I am NOT setting status. So status remains as is. 
-
-    db.run(sql, [userId, eventId, reviewText], function (err) {
-        if (err) {
-            return res.status(500).json({ error: err.message });
-        }
-        res.json({ message: 'Review saved' });
-    });
-});
-
-app.delete('/api/review', (req, res) => {
-    // Requirements: CRUD support.
-    // Set review_text to null.
-    const { userId, eventId } = req.body;
-    const sql = `
-        UPDATE attendance SET review_text = NULL, updated_at = CURRENT_TIMESTAMP
-        WHERE user_id = ? AND event_id = ?
-    `;
-    db.run(sql, [userId, eventId], function (err) {
-        if (err) {
-            return res.status(500).json({ error: err.message });
-        }
-        res.json({ message: 'Review deleted' });
-    });
-});
 // Badge Routes
 const { calculateUserBadges } = require('./services/badgeEvaluator');
 // Get UserBadges & Stats (Yearly Filtered)

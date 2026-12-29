@@ -11,5 +11,9 @@
 .r26-off { pointer-events: none; }
 .r26-off *, .r26-off *::before { animation-play-state: paused !important; }
 
+/* 저장용 그림: 움직임을 모두 멈춘 마지막 모습 */
+.r26-still *, .r26-still *::before { animation: none !important; transition: none !important; }
+.r26-still [data-ui] { display: none !important; }
+
 @font-face { font-family: 'QL Jalnan'; src: url(/assets/r26/font/Jalnan.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'QL Partial'; src: url(/assets/r26/font/PartialSans.woff2) format('woff2'); font-display: swap; }
