@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { attendanceKey, eventsKey, fetcher, saved } from '../attendance';
+import { attendanceKey, attendedIds, eventsKey, fetcher, saved } from '../attendance';
 import { useBack } from '../useBack';
 import { buildRecap } from './calc';
 import { loadHome } from './home';
@@ -23,7 +23,7 @@ export default function Recap26({ user }) {
   const { cache } = useSWRConfig();
   const close = useBack('/');
   const { state } = useLocation();
-  const [home] = useState(loadHome);
+  const [home] = useState(() => loadHome(user));
   const [d, setD] = useState(null); // 결과. 출석이 없거나 불러오지 못하면 false
 
   // 보는 동안 숫자가 바뀌지 않게 열 때 한 번만 계산한다
@@ -33,10 +33,10 @@ export default function Recap26({ user }) {
     const get = key => cache.get(key)?.data ?? fetcher(key);
     (async () => {
       const font = loadFonts();
-      await saved();
-      const [e, a] = await Promise.all([get(eventsKey(2026)), get(attendanceKey(user.id))]);
+      const mine = attendanceKey(user.id);
+      const [e, a] = await Promise.all([get(eventsKey(2026)), saved().then(waited => (waited ? fetcher(mine).catch(() => get(mine)) : get(mine)))]);
       await font;
-      return buildRecap(e.events, a.attendance.filter(r => r.status).map(r => r.event_id), home);
+      return buildRecap(e.events, attendedIds(user.id, a.attendance), home);
     })().then(r => on && setD(r || false), () => on && setD(false));
     return () => { on = false; };
   }, [cache, home, user]);

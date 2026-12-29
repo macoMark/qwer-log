@@ -10,8 +10,12 @@ if (!connectionString) {
 
 const pool = new Pool({
     connectionString: connectionString,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: false },
+    max: 4,
+    connectionTimeoutMillis: 10000
 });
+// 쉬고 있던 연결이 끊겨도 서버가 죽지 않게 한다. 다음 요청은 새 연결을 쓴다
+pool.on('error', err => console.error('DB connection lost:', err.message));
 
 const db = {
     // Wrapper for db.all (SELECT multiple)

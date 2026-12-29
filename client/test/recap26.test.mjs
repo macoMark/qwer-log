@@ -1,4 +1,4 @@
-// node --test client/test  : 리캡 계산이 확정한 규칙대로 나오는지 확인한다
+// node --test client/test/recap26.test.mjs : 리캡 계산이 확정한 규칙대로 나오는지 확인한다
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -58,6 +58,16 @@ test('사는 곳을 안 고르면 거리와 장거리 키링, 고속도로 VIP�
   const road = E.filter(e => /부산|포항|원주|대전|세종/.test(e.location || '')).map(e => e.id);
   assert.equal(run(road).fan.key, 'bus');
   assert.notEqual(run(road, { none: true }).fan.key, 'bus');
+});
+
+test('비율이 같으면 해외, 팬싸 순서로 준다', () => {
+  const T = t => E.filter(e => e.type === t).map(e => e.id);
+  assert.equal(run([...T('overseas').slice(0, 14), ...T('univ_festival').slice(0, 7)]).fan.key, 'trip');
+});
+
+test('집 바로 옆만 다녀와도 0km가 아니다', () => {
+  const song = { sido: '서울', name: '송파구', lat: 37.51461, lng: 127.10596 };
+  assert.ok(run(pick(['05-11']), song).km >= 1);
 });
 
 test('먼 지역은 사는 권역을 뺀 나머지다', () => {

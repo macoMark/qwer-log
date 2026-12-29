@@ -1,5 +1,5 @@
 // 일정과 출석 기록을 불러오고 저장한다
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import useSWR, { mutate } from 'swr'
 
 export const fetcher = async (url) => {
@@ -15,6 +15,9 @@ export const attendanceKey = userId => `/api/attendance?userId=${userId}`
 const jobs = new Map()
 const jobKey = (userId, eventId) => `${userId}:${eventId}`
 
+// 저장하지 못했을 때 부른다
+const failed = new Set()
+
 // 화면에 보이는 값을 바로 바꾼다
 const put = (userId, eventId, on) => mutate(attendanceKey(userId), cur => ({
   ...cur,
@@ -26,6 +29,7 @@ const post = (userId, eventId, status) => fetch('/api/attendance', {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ userId, eventId, status }),
   keepalive: true, // 누르자마자 창을 닫아도 저장한다
+  signal: AbortSignal.timeout?.(15000),
 }).then(res => res.ok, () => false)
 
 function save(userId, eventId, on) {
@@ -45,6 +49,7 @@ function save(userId, eventId, on) {
         // 저장하지 못했으면 누르기 전으로 되돌린다
         job.want = job.saved
         put(userId, eventId, job.saved)
+        failed.forEach(f => f())
       }
     }
     jobs.delete(key)
@@ -53,21 +58,42 @@ function save(userId, eventId, on) {
   jobs.set(key, job)
 }
 
-// 보내고 있는 출석이 모두 끝날 때까지 기다린다
-export const saved = () => Promise.all([...jobs.values()].map(j => j.done))
+// 보내고 있는 출석이 끝날 때까지 기다린다. 연결이 멈춰 있으면 3초까지만. 기다린 것이 있었는지 알려준다
+export async function saved() {
+  if (!jobs.size) return false
+  await Promise.race([Promise.all([...jobs.values()].map(j => j.done)), new Promise(r => setTimeout(r, 3000))])
+  return true
+}
+
+// 서버가 준 출석 기록에 아직 보내고 있는 것을 덮어쓴 일정 번호들
+export function attendedIds(userId, rows) {
+  const ids = new Set(rows.filter(r => r.status).map(r => r.event_id))
+  for (const [key, job] of jobs) {
+    const [user, event] = key.split(':').map(Number)
+    if (user !== +userId) continue
+    if (job.want) ids.add(event)
+    else ids.delete(event)
+  }
+  return ids
+}
 
 export function useEvents(year) {
-  return useSWR(eventsKey(year), fetcher, { revalidateOnFocus: false, dedupingInterval: 60000 }).data?.events
+  const { data, error, mutate: again } = useSWR(eventsKey(year), fetcher, { revalidateOnFocus: false, dedupingInterval: 60000 })
+  return { events: data?.events, eventsError: !data && error, reloadEvents: again }
 }
 
 // attended: 출석한 일정 번호. 불러오는 동안은 null
-export function useAttendance(user) {
-  const { data } = useSWR(user ? attendanceKey(user.id) : null, fetcher)
+export function useAttendance(user, onFail) {
+  const { data, error, mutate: again } = useSWR(user ? attendanceKey(user.id) : null, fetcher)
   const attended = useMemo(() => {
     if (!user) return new Set()
     if (!data) return null
-    return new Set(data.attendance.filter(r => jobs.get(jobKey(user.id, r.event_id))?.want ?? r.status).map(r => r.event_id))
+    return attendedIds(user.id, data.attendance)
   }, [user, data])
   const toggle = useCallback(eventId => save(user.id, eventId, !attended.has(eventId)), [user, attended])
-  return { attended, toggle }
+  useEffect(() => {
+    failed.add(onFail)
+    return () => failed.delete(onFail)
+  }, [onFail])
+  return { attended, toggle, attendanceError: !data && error, reloadAttendance: again }
 }

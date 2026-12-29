@@ -116,7 +116,7 @@ export function keyrings(list, events, far) {
 const SHOW = ['concert', 'showcase', 'festival', 'univ_festival', 'self_planned', 'sponsor'];
 
 // 팬 유형 하나와 카드에 적는 세 줄. 위에서부터 처음 맞는 유형을 준다
-export function fanType(list, events, home, far) {
+export function fanType(list, events, home, far, title) {
   const n = list.length, rate = (a, b) => (b ? a / b : 0), pct = a => Math.max(1, Math.round(a / n * 100)) + '%';
   const [bm, bn] = most(list, month), from = home.none ? SEOUL : home;
   if (n >= 40) {
@@ -129,7 +129,7 @@ export function fanType(list, events, home, far) {
   }
   const real = list.filter(e => !live(e));
   if (SHOW.every(t => real.some(is(t))) && real.some(tagged('sanok'))) {
-    return { key: 'allround', rows: [['콘서트, 쇼케, 페벌, 대축, 사녹 등\n공연 유형 각 1회 이상 참석'], ['제일 많이 간 유형', TYPE_NAME[most(list, e => e.type)[0]]], ['가 본 오프 유형', uniq(list.map(e => e.type)).length + '가지']] };
+    return { key: 'allround', rows: [['콘서트, 쇼케, 페벌, 대축, 사녹 등\n공연 유형 각 1회 이상 참석'], ['제일 많이 간 유형', title], ['가 본 오프 유형', uniq(list.map(e => e.type)).length + '가지']] };
   }
   const over = list.filter(is('overseas')), sign = list.filter(is('fansign')), road = home.none ? [] : list.filter(far), univ = list.filter(is('univ_festival')), work = real.filter(weekday);
   const all = f => events.filter(f).length;
@@ -139,7 +139,7 @@ export function fanType(list, events, home, far) {
     ['bus', road.length >= 4, Math.min(1, road.length / 15)],
     ['univ', univ.length >= 4, rate(univ.length, all(is('univ_festival')))],
     ['work', work.length >= 8, rate(work.length, all(e => weekday(e) && !live(e)))],
-  ].filter(q => q[1]).sort((a, b) => b[2] - a[2])[0]?.[0];
+  ].filter(q => q[1]).reduce((m, q) => (m && q[2] < m[2] + 1e-9 ? m : q), null)?.[0];
   const city = e => (e ? cityOf(e)[0] : '');
   if (top === 'trip') return { key: top, rows: [['해외', over.length + '번'], ['다녀온 나라', uniq(over.filter(went).map(e => cityOf(e)[1])).length + '곳'], ['제일 먼 원정', city(farthest(over, from))]] };
   if (top === 'sign') return { key: top, rows: [['팬싸', sign.length + '번'], ['전체 중 팬싸', pct(sign.length)], ['팬싸 제일 많이 간 달', most(sign, month)[0] + '월']] };
@@ -166,7 +166,8 @@ export function buildRecap(rows, ids, home) {
   list.forEach(e => { count[e.type] = (count[e.type] || 0) + 1; });
   const tn = Math.max(...Object.values(count)), types = Object.keys(TYPE_NAME).filter(t => count[t] === tn);
   const cities = uniq(list.filter(went).map(e => cityOf(e)?.[0]).filter(Boolean)).sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
-  const [bm, bn] = most(list, month), km = home.none ? 0 : distance(list, home);
+  const title = types.length > 2 ? '골고루' : types.map(t => TYPE_NAME[t]).join(', ');
+  const [bm, bn] = most(list, month), km = home.none || !cities.length ? 0 : Math.max(1, distance(list, home));
   return {
     n,
     hours: min ? Math.max(1, Math.round(min / 60)) : 0,
@@ -176,12 +177,12 @@ export function buildRecap(rows, ids, home) {
     bestMonth: { m: bm, n: bn },
     streak: streak(events, e => on.has(e.id)), // seats의 몇 번째인지
     // 제일 많이 간 유형. 하나, 동점 둘, 셋 이상(골고루)
-    types: { keys: types, names: types.map(t => TYPE_NAME[t]), n: tn, title: types.length > 2 ? '골고루' : types.map(t => TYPE_NAME[t]).join(', ') },
+    types: { keys: types, names: types.map(t => TYPE_NAME[t]), n: tn, title },
     cities,
     km,
     // 다닌 거리는 출발지와 장소가 모두 있어야 나온다
     hasDistance: !home.none && cities.length > 0,
-    fan: fanType(list, events, home, far),
+    fan: fanType(list, events, home, far, title),
     keys: keyrings(list, events, far),
   };
 }

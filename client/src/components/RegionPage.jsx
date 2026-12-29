@@ -5,23 +5,23 @@ import { useBack } from '../useBack'
 import { Check, Prev } from './icons'
 import Switch from './Switch'
 
-const initial = () => {
-  const home = loadHome()
+const initial = user => {
+  const home = loadHome(user)
   const s = home && !home.none ? SIDO.findIndex(x => x[0] === home.sido) : 0
   return { s, g: home && !home.none ? SIDO[s][1].findIndex(x => x[0] === home.name) : -1, none: !!home?.none }
 }
 
 // 2026 리캡을 처음 열 때 사는 곳을 고른다. 한 번 고르면 다시 묻지 않는다
-function RegionPage() {
+function RegionPage({ user }) {
   const navigate = useNavigate()
   const { state } = useLocation()
   const back = useBack('/')
-  const [{ s, g, none }, set] = useState(initial)
+  const [{ s, g, none }, set] = useState(() => initial(user))
   const list = useRef(null)
   const ok = none || g >= 0
 
   const start = () => {
-    saveHome(none ? { none } : { sido: SIDO[s][0], name: SIDO[s][1][g][0] })
+    saveHome(user, none ? { none } : { sido: SIDO[s][0], name: SIDO[s][1][g][0] })
     navigate('/recap/2026', { replace: true, state })
   }
 

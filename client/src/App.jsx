@@ -1,16 +1,42 @@
-import { lazy, Suspense, useState } from 'react'
+import { Component, lazy, Suspense, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import MainPage from './components/MainPage'
 import LoginPage from './components/LoginPage'
 import SignupPage from './components/SignupPage'
 import RegionPage from './components/RegionPage'
+import { local } from './store'
 
-const Recap25 = lazy(() => import('./components/Recap25'))
-const Recap26 = lazy(() => import('./recap26/Recap26'))
+// 열어 둔 사이에 새로 배포하면 예전 파일이 없어진다. 한 번 새로고침해서 새 파일을 받는다
+const page = load => lazy(() => load().then(m => {
+  try { sessionStorage.removeItem('reloaded') } catch { /* 저장소가 막혀 있다 */ }
+  return m
+}, err => {
+  let first = false
+  try {
+    first = !sessionStorage.getItem('reloaded')
+    sessionStorage.setItem('reloaded', '1')
+  } catch { first = false }
+  if (!first) throw err
+  window.location.reload()
+  return new Promise(() => {})
+}))
+const Recap25 = page(() => import('./components/Recap25'))
+const Recap26 = page(() => import('./recap26/Recap26'))
+
+// 리캡이 고장 나도 빈 화면에 갇히지 않고 출석체크로 돌아간다
+class Guard extends Component {
+  state = { broken: false }
+  static getDerivedStateFromError() {
+    return { broken: true }
+  }
+  render() {
+    return this.state.broken ? <Navigate to="/" replace /> : <Suspense fallback={dark(this.props.color)}>{this.props.children}</Suspense>
+  }
+}
 
 const readUser = () => {
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
+    const user = JSON.parse(local.get('user'))
     return user?.id ? user : null
   } catch {
     return null
@@ -24,12 +50,12 @@ function App() {
   const [user, setUser] = useState(readUser)
 
   const handleLogin = (userData) => {
-    localStorage.setItem('user', JSON.stringify(userData))
+    local.set('user', JSON.stringify(userData))
     setUser(userData)
   }
 
   const handleLogout = () => {
-    localStorage.removeItem('user')
+    local.remove('user')
     setUser(null)
   }
 
@@ -43,10 +69,10 @@ function App() {
           <Route path="/" element={<MainPage user={user} onLogout={handleLogout} />} />
           <Route path="/login" element={guest(<LoginPage onLogin={handleLogin} />)} />
           <Route path="/signup" element={guest(<SignupPage />)} />
-          <Route path="/region" element={member(<RegionPage />)} />
+          <Route path="/region" element={member(<RegionPage user={user} />)} />
           <Route path="/recap" element={<Navigate to="/recap/2026" replace />} />
-          <Route path="/recap/2025" element={member(<Suspense fallback={dark('#050511')}><Recap25 user={user} /></Suspense>)} />
-          <Route path="/recap/2026" element={member(<Suspense fallback={dark('#000')}><Recap26 user={user} /></Suspense>)} />
+          <Route path="/recap/2025" element={member(<Guard key="25" color="#050511"><Recap25 user={user} /></Guard>)} />
+          <Route path="/recap/2026" element={member(<Guard key="26" color="#000"><Recap26 user={user} /></Guard>)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

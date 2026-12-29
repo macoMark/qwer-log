@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAttendance, useEvents } from '../attendance'
 import { loadHome } from '../recap26/home'
+import { local, session } from '../store'
 import { typeOf } from './eventTypes'
 import { Check, Clock, Day, Filter, Go, Next, Pin, Prev } from './icons'
 import Sheet from './Sheet'
@@ -18,12 +19,12 @@ const isLive = event => (event.tags || '').includes('live_ok')
 const placeOf = event => (event.location || '').replace(/\s*\(([^()]*)\)$/, ', $1')
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
 
-const readFilter = name => localStorage.getItem(`filter_include_${name}`) === 'true'
+const readFilter = name => local.get(`filter_include_${name}`) === 'true'
 
 // 보던 연도와 달. 리캡이나 로그인에 다녀오거나 새로고침해도 그대로 있다
 const readView = () => {
   try {
-    const { year, month } = JSON.parse(sessionStorage.getItem('view'))
+    const { year, month } = JSON.parse(session.get('view'))
     if (YEARS.includes(year) && MONTHS.includes(month)) return { year, month }
   } catch {
     // 처음 열었다
@@ -112,15 +113,22 @@ function MainPage({ user, onLogout }) {
   const { state } = useLocation()
   const [{ year, month }, setView] = useState(readView)
   const [filter, setFilter] = useState(() => ({ fansign: readFilter('fansign'), overseas: readFilter('overseas') }))
-  const events = useEvents(year)
-  const { attended, toggle } = useAttendance(user)
+  const [toast, setToast] = useState(0) // 저장하지 못한 횟수. 0이면 알림이 없다
+  const { events, eventsError, reloadEvents } = useEvents(year)
+  const { attended, toggle, attendanceError, reloadAttendance } = useAttendance(user, useCallback(() => setToast(n => n + 1), []))
   const listTop = useRef(null)
   const closing = useRef(null)
   const opener = useRef(null)
 
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = setTimeout(() => setToast(0), 3000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
   const view = next => {
     const v = { year, month, ...next }
-    sessionStorage.setItem('view', JSON.stringify(v))
+    session.set('view', JSON.stringify(v))
     setView(v)
   }
 
@@ -169,13 +177,13 @@ function MainPage({ user, onLogout }) {
   const check = event => (user ? toggle(event.id) : navigate('/login'))
 
   const applyFilter = next => {
-    localStorage.setItem('filter_include_fansign', next.fansign)
-    localStorage.setItem('filter_include_overseas', next.overseas)
+    local.set('filter_include_fansign', next.fansign)
+    local.set('filter_include_overseas', next.overseas)
     setFilter(next)
     closeSheet()
   }
 
-  const openRecap = () => navigate(year === 2026 && !loadHome() ? '/region' : `/recap/${year}`, { state: { inApp: true } })
+  const openRecap = () => navigate(year === 2026 && !loadHome(user) ? '/region' : `/recap/${year}`, { state: { inApp: true } })
 
   const sheetEvent = state?.event && attended ? events?.find(e => e.id === state.event) : null
   const sheetOpen = !!(state?.filter || sheetEvent)
@@ -209,7 +217,15 @@ function MainPage({ user, onLogout }) {
           <span>해외 {filter.overseas ? '포함' : '제외'}</span>
         </div>
 
-        {!stats ? (
+        {!stats && (eventsError || attendanceError) ? (
+          <div className="empty retry" role="alert">
+            불러오지 못했어요
+            <button type="button" className="wide navy" onClick={() => {
+              if (eventsError) reloadEvents()
+              if (attendanceError) reloadAttendance()
+            }}>다시 시도</button>
+          </div>
+        ) : !stats ? (
           <div aria-busy="true">
             <div className="wait" style={{ height: 172 }} />
             <div className="wait" style={{ height: 96, marginTop: 100 }} />
@@ -268,6 +284,7 @@ function MainPage({ user, onLogout }) {
         )}
       </div>
 
+      {toast > 0 && <div className="toast" role="alert" key={toast}>저장하지 못했어요. 잠시 후 다시 시도해주세요.</div>}
       {state?.filter && <FilterSheet filter={filter} onApply={applyFilter} onClose={closeSheet} />}
       {sheetEvent && <EventSheet event={sheetEvent} on={attended.has(sheetEvent.id)} onToggle={() => check(sheetEvent)} onClose={closeSheet} />}
     </div>
