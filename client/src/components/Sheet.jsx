@@ -21,18 +21,18 @@ function Sheet({ label, onClose, children }) {
     }
   }, [])
 
-  // 손잡이를 잡고 끌어내리면 따라 내려오고, 충분히 내리면 닫힌다
+  // 손잡이를 잡고 끌어내리면 따라 내려오고, 충분히 내리면 닫힌다. 두 번째 손가락은 무시한다
   const from = useRef(null)
   const grab = e => {
-    if (!onClose) return
+    if (!onClose || !e.isPrimary) return
     from.current = e.clientY
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const drag = e => {
-    if (from.current !== null) box.current.style.translate = `0 ${Math.max(0, e.clientY - from.current)}px`
+    if (e.isPrimary && from.current !== null) box.current.style.translate = `0 ${Math.max(0, e.clientY - from.current)}px`
   }
   const drop = e => {
-    if (from.current === null) return
+    if (!e.isPrimary || from.current === null) return
     const far = e.type === 'pointerup' && e.clientY - from.current > 80
     from.current = null
     if (far) onClose()

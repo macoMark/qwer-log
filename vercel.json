@@ -16,6 +16,11 @@
     ],
     "headers": [
         {
+            "source": "/(.*)",
+            "has": [{ "type": "host", "value": "dev.qwer-log.com" }],
+            "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+        },
+        {
             "source": "/assets/r26/(.*)",
             "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
         }

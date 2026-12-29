@@ -24,12 +24,23 @@ const put = (userId, eventId, on) => mutate(attendanceKey(userId), cur => ({
   attendance: [...(cur?.attendance || []).filter(r => r.event_id !== eventId), { event_id: eventId, status: on ? 1 : 0 }],
 }), { revalidate: false })
 
-const post = (userId, eventId, status) => fetch('/api/attendance', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ userId, eventId, status }),
-  keepalive: true, // 누르자마자 창을 닫아도 저장한다
-}).then(res => res.ok, () => false)
+async function post(userId, eventId, status) {
+  // 15초가 지나도 답이 없으면 먼저 알린다. 요청은 늦게라도 저장될 수 있으니 끊지 않는다
+  const slow = setTimeout(() => failed.forEach(f => f()), 15000)
+  try {
+    const res = await fetch('/api/attendance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, eventId, status }),
+      keepalive: true, // 누르자마자 창을 닫아도 저장한다
+    })
+    return res.ok
+  } catch {
+    return false
+  } finally {
+    clearTimeout(slow)
+  }
+}
 
 function save(userId, eventId, on) {
   const key = jobKey(userId, eventId)
