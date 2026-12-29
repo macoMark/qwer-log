@@ -50,6 +50,15 @@ export default class Count extends Card {
       this.timers.push(setTimeout(() => this.setState({ step: n }), t));
     });
   }
+  // 레버를 끌어도 당겨진다
+  dragStart() {
+    this.pull();
+  }
+  dragMove() {}
+  // 결과가 나오기 전에는 기계 왼쪽을 눌러도 이전 화면으로 가지 않는다
+  lock(p) {
+    return p.y >= 118 && p.y < 680 && this.fwd();
+  }
   // 톡 누르면: 처음에는 당기고, 도는 중이면 바로 결과
   fwd() {
     const s = this.state.step;

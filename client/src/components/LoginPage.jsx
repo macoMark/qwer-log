@@ -20,6 +20,12 @@ function LoginPage({ onLogin }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (busy) return
+    // 빈칸이 있으면 그 칸으로 보낸다
+    const empty = [...e.currentTarget.querySelectorAll('input')].find(q => !q.value)
+    if (empty) {
+      empty.focus()
+      return
+    }
     setError('')
     setBusy(true)
     try {

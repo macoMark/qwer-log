@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// 아래에서 올라오는 창. 배경을 누르거나 Esc를 누르면 닫힌다. onClose가 없으면 안에 있는 버튼으로만 닫는다
+// 아래에서 올라오는 창. 배경을 누르거나 손잡이를 끌어내리거나 Esc를 누르면 닫힌다. onClose가 없으면 안에 있는 버튼으로만 닫는다
 function Sheet({ label, onClose, children }) {
   const box = useRef(null)
   const close = useRef(onClose)
@@ -21,11 +21,29 @@ function Sheet({ label, onClose, children }) {
     }
   }, [])
 
+  // 손잡이를 잡고 끌어내리면 따라 내려오고, 충분히 내리면 닫힌다
+  const from = useRef(null)
+  const grab = e => {
+    if (!onClose) return
+    from.current = e.clientY
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const drag = e => {
+    if (from.current !== null) box.current.style.translate = `0 ${Math.max(0, e.clientY - from.current)}px`
+  }
+  const drop = e => {
+    if (from.current === null) return
+    const far = e.type === 'pointerup' && e.clientY - from.current > 80
+    from.current = null
+    if (far) onClose()
+    else box.current.style.translate = ''
+  }
+
   return (
     <>
       <div className="sheet-dim" aria-hidden="true" onClick={onClose} />
       <section className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={box} tabIndex={-1}>
-        <div className="sheet-grip" />
+        <div className="sheet-grip" onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop} />
         {children}
       </section>
     </>
