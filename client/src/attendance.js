@@ -29,7 +29,6 @@ const post = (userId, eventId, status) => fetch('/api/attendance', {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ userId, eventId, status }),
   keepalive: true, // 누르자마자 창을 닫아도 저장한다
-  signal: AbortSignal.timeout?.(15000),
 }).then(res => res.ok, () => false)
 
 function save(userId, eventId, on) {
@@ -42,11 +41,15 @@ function save(userId, eventId, on) {
   }
   const job = { want: on, saved: !on }
   job.done = (async () => {
-    while (job.want !== job.saved) {
+    // 답을 못 받았으면 서버에 저장됐는지 알 수 없으므로, 그사이 바뀐 값은 전과 같더라도 다시 보낸다
+    let sure = true
+    while (job.want !== job.saved || !sure) {
       const sent = job.want
-      if (await post(userId, eventId, sent)) job.saved = sent
+      sure = await post(userId, eventId, sent)
+      if (sure) job.saved = sent
       else if (job.want === sent) {
         // 저장하지 못했으면 누르기 전으로 되돌린다
+        sure = true
         job.want = job.saved
         put(userId, eventId, job.saved)
         failed.forEach(f => f())

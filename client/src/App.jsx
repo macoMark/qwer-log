@@ -6,18 +6,19 @@ import SignupPage from './components/SignupPage'
 import RegionPage from './components/RegionPage'
 import { local } from './store'
 
-// 열어 둔 사이에 새로 배포하면 예전 파일이 없어진다. 한 번 새로고침해서 새 파일을 받는다
+// 열어 둔 사이에 새로 배포하면 예전 파일이 없어진다. 한 번 새로고침해서 새 파일을 받고, 그래도 안 되면 첫 화면을 새로 연다
 const page = load => lazy(() => load().then(m => {
   try { sessionStorage.removeItem('reloaded') } catch { /* 저장소가 막혀 있다 */ }
   return m
-}, err => {
+}, () => {
   let first = false
   try {
     first = !sessionStorage.getItem('reloaded')
-    sessionStorage.setItem('reloaded', '1')
-  } catch { first = false }
-  if (!first) throw err
-  window.location.reload()
+    if (first) sessionStorage.setItem('reloaded', '1')
+    else sessionStorage.removeItem('reloaded')
+  } catch { /* 새로고침을 되풀이하지 않도록 첫 화면으로 간다 */ }
+  if (first) window.location.reload()
+  else window.location.replace('/')
   return new Promise(() => {})
 }))
 const Recap25 = page(() => import('./components/Recap25'))

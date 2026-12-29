@@ -13,6 +13,7 @@ import Fan from '../cards/Fan';
 import Keys from '../cards/Keys';
 import End from '../cards/End';
 import { paint } from './paint.js';
+import { evenText } from '../evenText.js';
 
 const W = 1080, H = 1920;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -46,6 +47,7 @@ export async function shoot(C, d, page, breathe = async () => {}) {
   box.inert = true;
   box.style.cssText = 'left:-9999px;right:auto;top:0;bottom:auto;width:390px;height:693px;z-index:-1;pointer-events:none;display:block';
   document.body.append(box);
+  evenText(box);
   const root = createRoot(box);
   try {
     // 다른 카드를 그리는 도중에 불렸을 수 있으므로 한 박자 쉰다

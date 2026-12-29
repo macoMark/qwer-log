@@ -115,12 +115,12 @@ export default class Song extends Card {
   }
 
   // 저절로 재생되지 않았으면 넘어가기 전에 영상을 보여줘서 직접 누를 수 있게 한다
-  start() {
-    const { run, show } = this.state;
-    if (this.live && !run && !show) {
-      clearTimeout(this.wait);
-      this.setState({ show: true });
-    } else this.props.nav.next();
+  fwd() {
+    const { picked, run, show } = this.state;
+    if (picked === null || !this.live || run || show) return false;
+    clearTimeout(this.wait);
+    this.setState({ show: true });
+    return true;
   }
 
   // 다른 카드로 가도 남겨 둘지. 고른 노래가 없으면 유튜브를 치운다
@@ -179,7 +179,7 @@ export default class Song extends Card {
           </div>
           {idle
             ? <button type="button" onClick={goNext} style={{ animation: inBtn, position: 'absolute', left: '-12px', right: '-12px', top: '760px', height: '60px', border: '2px solid #17131a', borderRadius: '999px', background: '#ffffff', color: '#17131a', fontSize: '19px', fontWeight: 700 }}>노래 없이 볼게요</button>
-            : <button type="button" onClick={() => this.start()} style={{ position: 'absolute', left: '-12px', right: '-12px', top: '760px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: '#ffffff', fontSize: '19px', fontWeight: 700 }}>이 노래로 시작</button>}
+            : <button type="button" onClick={() => this.fwd() || goNext()} style={{ position: 'absolute', left: '-12px', right: '-12px', top: '760px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: '#ffffff', fontSize: '19px', fontWeight: 700 }}>이 노래로 시작</button>}
           <Bars nav={this.props.nav} on="#17131a" off="rgba(23,19,26,0.25)" z={5} />
           <button type="button" data-nav="prev" onClick={goPrev} aria-label="이전 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
           <button type="button" data-nav="next" onClick={goNext} aria-label="다음 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '130px', top: '70px', width: '302.5px', height: '774px', pointerEvents: 'none' }} />

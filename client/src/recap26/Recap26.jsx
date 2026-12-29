@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
 import { attendanceKey, attendedIds, eventsKey, fetcher, saved } from '../attendance';
@@ -44,19 +44,25 @@ export default function Recap26({ user }) {
     return () => { on = false; };
   }, [cache, home, user]);
 
+  // 두 번 눌러도 한 번만 돌아간다
+  const gone = useRef(false);
+  const leave = () => {
+    if (!gone.current) close();
+    gone.current = true;
+  };
   const waiting = home && d === null;
   useEffect(() => {
     if (!waiting) return undefined;
-    const on = e => e.key === 'Escape' && close();
+    const on = e => e.key === 'Escape' && leave();
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
-  }, [waiting, close]);
+  });
 
   if (!home) return <Navigate to="/region" replace state={state} />;
   if (d === false) return <Navigate to="/" replace />;
   return d ? <Player d={d} onClose={close} /> : (
     <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-      <button type="button" aria-label="닫기" onClick={close} style={{ position: 'absolute', right: 6, top: 'calc(6px + env(safe-area-inset-top, 0px))', width: 52, height: 52, padding: 0, border: 0, background: 'transparent', color: '#ffffff', cursor: 'pointer' }}>
+      <button type="button" aria-label="닫기" onClick={leave} style={{ position: 'absolute', right: 6, top: 'calc(6px + env(safe-area-inset-top, 0px))', width: 52, height: 52, padding: 0, border: 0, background: 'transparent', color: '#ffffff', cursor: 'pointer' }}>
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M5 5l12 12M17 5L5 17" /></svg>
       </button>
     </div>

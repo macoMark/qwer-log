@@ -19,6 +19,9 @@ export function loadYouTube() {
       clearTimeout(late);
       api = null;
       s.remove();
+      // 받다 만 것을 지워야 다음에 처음부터 다시 받는다
+      if (!window.YT?.Player) window.YT = undefined;
+      document.getElementById('www-widgetapi-script')?.remove();
       fail(new Error('YouTube API'));
     };
     document.head.append(s);
