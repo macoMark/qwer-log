@@ -19,6 +19,9 @@ const loadFonts = () => {
   return fonts;
 };
 
+// 너무 오래 걸리면 못 불러온 것으로 친다
+const within = (job, ms) => Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('시간 초과')), ms))]);
+
 export default function Recap26({ user }) {
   const { cache } = useSWRConfig();
   const close = useBack('/');
@@ -34,14 +37,28 @@ export default function Recap26({ user }) {
     (async () => {
       const font = loadFonts();
       const mine = attendanceKey(user.id);
-      const [e, a] = await Promise.all([get(eventsKey(2026)), saved().then(waited => (waited ? fetcher(mine).catch(() => get(mine)) : get(mine)))]);
+      const [e, a] = await within(Promise.all([get(eventsKey(2026)), saved().then(waited => (waited ? fetcher(mine).catch(() => get(mine)) : get(mine)))]), 15000);
       await font;
       return buildRecap(e.events, attendedIds(user.id, a.attendance), home);
     })().then(r => on && setD(r || false), () => on && setD(false));
     return () => { on = false; };
   }, [cache, home, user]);
 
+  const waiting = home && d === null;
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const on = e => e.key === 'Escape' && close();
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [waiting, close]);
+
   if (!home) return <Navigate to="/region" replace state={state} />;
   if (d === false) return <Navigate to="/" replace />;
-  return d ? <Player d={d} onClose={close} /> : <div style={{ position: 'fixed', inset: 0, background: '#000' }} />;
+  return d ? <Player d={d} onClose={close} /> : (
+    <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
+      <button type="button" aria-label="닫기" onClick={close} style={{ position: 'absolute', right: 6, top: 'calc(6px + env(safe-area-inset-top, 0px))', width: 52, height: 52, padding: 0, border: 0, background: 'transparent', color: '#ffffff', cursor: 'pointer' }}>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M5 5l12 12M17 5L5 17" /></svg>
+      </button>
+    </div>
+  );
 }

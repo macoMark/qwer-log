@@ -2,7 +2,7 @@
 const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 // 카카오톡, 인스타그램처럼 앱 안에서 열린 화면은 내려받기와 공유가 막혀 있는 곳이 많다
-const inApp = /KAKAOTALK|Instagram|FBA[NV]|FB_IAB|Barcelona|NAVER\(inapp|DaumApps|\bLine\/|Twitter|everytime|; wv\)/i.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua));
+const inApp = /KAKAOTALK|Instagram|FBA[NV]|FB_IAB|Barcelona|NAVER\(inapp|DaumApps|\bLine\/|Twitter|everytime|; wv\)/i.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
 
 // 'download' 바로 내려받기, 'share' 공유 창, 'hold' 크게 띄워 길게 누르기
 export function saveWay(files) {

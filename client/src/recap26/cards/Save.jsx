@@ -10,7 +10,7 @@ const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 @keyframes save-svfade{from{opacity:1}to{opacity:0}}
 @keyframes save-svup{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes save-tick{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:none}}
-@keyframes save-wait{from{opacity:.45}to{opacity:.8}}
+@keyframes save-wait{from{opacity:.05}to{opacity:.3}}
 .r26 button:focus-visible{outline:3px solid #ffffff;outline-offset:3px}
 .r26 button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){.r26 *{animation-duration:.01s !important;animation-delay:0s !important;transition:none !important}}`;
@@ -46,6 +46,15 @@ export default class Save extends Card {
     this.off = null;
     this.shots.calm();
   }
+  // 크게 띄운 창이 있으면 그것부터 닫는다
+  esc() {
+    if (!this.state.big) return false;
+    this.setState({ big: null });
+    return true;
+  }
+  back() {
+    return this.esc();
+  }
   // 하나라도 고르면 시간이 멈춘다. 모두 해제하면 처음부터 다시 센다
   ready() {
     const { on, msg, big } = this.state, some = on.some(Boolean);
@@ -64,7 +73,7 @@ export default class Save extends Card {
   }
   async save() {
     const list = this.shots.list.filter((s, i) => this.state.on[i] && !s.failed);
-    if (!list.length || this.state.msg === BUSY) return;
+    if (!list.length || this.busy || this.state.msg === BUSY) return;
     clearTimeout(this.timer);
     // 아직 만들고 있는 사진을 골랐으면 기다린다
     if (!list.every(s => s.file)) {
@@ -80,15 +89,21 @@ export default class Save extends Card {
         if (way === 'download') {
           this.setState({ msg: BUSY });
           await download(got);
-        } else if (way === 'share') await navigator.share({ files });
-        else {
+          // 여러 장이면 브라우저가 허용할지 물을 수 있어서 다 받았는지는 알 수 없다
+          if (got.length > 1) msg = '';
+        } else if (way === 'share') {
+          this.busy = true;
+          await navigator.share({ files });
+        } else {
           await this.enlarge(got);
           msg = '';
         }
       } catch (err) {
         // 공유 창을 그냥 닫은 것은 오류가 아니다. 누른 지 오래돼서 막혔으면 다시 누르게 하고, 그 밖에는 크게 띄운다
         msg = err.name === 'NotAllowedError' ? '다시 눌러주세요' : '';
-        if (err.name !== 'AbortError' && err.name !== 'NotAllowedError') await this.enlarge(got);
+        if (!/^(Abort|NotAllowed|InvalidState)Error$/.test(err.name)) await this.enlarge(got);
+      } finally {
+        this.busy = false;
       }
     }
     if (!this.off) return;
@@ -110,24 +125,23 @@ export default class Save extends Card {
       big,
       allText: n && n >= can ? '모두 해제' : '모두 선택',
       saveText: msg || (n ? n + '장 저장' : '저장'),
-      back: e => this.hop(e.currentTarget, 'prev'),
     };
   }
 
   view(v) {
-    const { navDown, navMove, navUp, navTap, noDrag, goPrev, goClose, back, n, big, allText, saveText } = v;
+    const { navDown, navMove, navUp, navTap, noDrag, goPrev, goClose, n, big, allText, saveText } = v;
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 30% 10%, rgba(255,255,255,.22), transparent 55%), linear-gradient(rgba(255,255,255,.34) 0 1.5px, transparent 1.5px) 0 14px / 100% 100px, linear-gradient(90deg, rgba(255,255,255,.34) 0 1.5px, transparent 1.5px) 44px 0 / 100px 100%, linear-gradient(rgba(255,255,255,.13) 0 1px, transparent 1px) 0 14px / 100% 20px, linear-gradient(90deg, rgba(255,255,255,.13) 0 1px, transparent 1px) 4px 0 / 20px 100%, linear-gradient(160deg, #1d9a6c, #0d7550)', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 30% 10%, rgba(255,255,255,.22), transparent 55%), linear-gradient(rgba(255,255,255,.34) 0 1.5px, transparent 1.5px) 0 14px / 100% 100px, linear-gradient(90deg, rgba(255,255,255,.34) 0 1.5px, transparent 1.5px) 44px 0 / 100px 100%, linear-gradient(rgba(255,255,255,.13) 0 1px, transparent 1px) 0 14px / 100% 20px, linear-gradient(90deg, rgba(255,255,255,.13) 0 1px, transparent 1px) 4px 0 / 20px 100%, linear-gradient(160deg, #1d9a6c, #0d7550)', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <h1 style={{ position: 'absolute', left: '0', right: '0', top: '48px', margin: '0', textAlign: 'center', fontFamily: JALNAN, fontWeight: 400, fontSize: '29px', lineHeight: 1.2, color: '#ffffff', animation: 'save-svup .35s .35s ease-out both' }}>저장할 이미지를<br />골라주세요</h1>
           {this.shots.list.map((s, i) => {
             const p = this.spots[i], on = this.state.on[i];
             return (
               <button key={s.id} type="button" role="checkbox" aria-checked={on} aria-label={s.name} disabled={s.failed} onClick={() => this.pick(i)} style={{ position: 'absolute', left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px', padding: '0', border: '0', background: 'transparent', ...p.from, animation: `save-deal .45s ${(0.12 + i * 0.05).toFixed(2)}s cubic-bezier(.3,0,.3,1) both` }}>
                 <span style={{ position: 'absolute', inset: '0', display: 'block', transform: `rotate(${p.tilt}deg)` }}>
-                  <span style={{ position: 'absolute', inset: '0', display: 'block', boxSizing: 'border-box', border: '3px solid #ffffff', background: '#cfe5da', boxShadow: `0 0 0 ${on ? 4 : 0}px #ffe14a, 3px 5px 6px rgba(0,30,15,.45)` }}>
-                    {s.url ? <img src={s.url} alt="" style={{ display: 'block', width: '100%', height: '100%' }} /> : !s.failed && <span style={{ display: 'block', width: '100%', height: '100%', background: '#ffffff', animation: 'save-wait .7s ease-in-out infinite alternate' }} />}
+                  <span style={{ position: 'absolute', inset: '0', display: 'block', boxSizing: 'border-box', border: '3px solid #ffffff', background: s.tone, boxShadow: `0 0 0 ${on ? 4 : 0}px #ffe14a, 3px 5px 6px rgba(0,30,15,.45)` }}>
+                    {s.url ? <img src={s.url} alt="" style={{ display: 'block', width: '100%', height: '100%' }} /> : !s.failed && <span style={{ display: 'block', width: '100%', height: '100%', background: '#ffffff', opacity: 0, animation: 'save-wait .7s ease-in-out infinite alternate' }} />}
                   </span>
                   {!s.failed && (
                     <span key={on} style={{ position: 'absolute', right: '-11px', bottom: '-9px', width: '32px', height: '32px', boxSizing: 'border-box', borderRadius: '50%', border: '3px solid #17131a', background: on ? '#ffe14a' : '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: on ? 'save-tick .2s ease-out' : 'none' }}>
@@ -142,9 +156,9 @@ export default class Save extends Card {
           <button type="button" onClick={() => this.pick()} style={{ position: 'absolute', left: '-14px', top: '764px', width: '132px', height: '60px', border: '0', borderRadius: '999px', background: '#ffffff', color: '#17131a', fontSize: '19px', fontWeight: 900, animation: 'save-svup .35s .45s ease-out both' }}>{allText}</button>
           <button type="button" onClick={() => this.save()} disabled={!n} style={{ position: 'absolute', left: '130px', right: '-14px', top: '764px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: n ? '#ffffff' : 'rgba(255,255,255,0.45)', fontSize: '20px', fontWeight: 900, animation: 'save-svup .35s .5s ease-out both' }}><span role="status">{saveText}</span></button>
           <Bars nav={this.props.nav} on="#ffffff" off="rgba(255,255,255,0.35)" z={5} />
-          <button type="button" aria-label="이전 카드로" onClick={back} style={{ position: 'absolute', zIndex: 5, left: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4l-7 7 7 7" /></svg></button>
+          <button type="button" aria-label="이전 카드로" onClick={goPrev} style={{ position: 'absolute', zIndex: 5, left: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4l-7 7 7 7" /></svg></button>
           <button type="button" data-nav="prev" tabIndex={-1} aria-hidden="true" onClick={goPrev} style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
-          <button type="button" aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
+          <button type="button" aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
           {big && this.hold(big)}
         </div></div>
       </>
@@ -159,7 +173,7 @@ export default class Save extends Card {
       <div role="dialog" aria-label="이미지 저장" onPointerDown={stop} onClick={stop} style={{ position: 'absolute', left: '-42.5px', right: '-42.5px', top: '0', bottom: '0', zIndex: 9, background: '#0d5f42', touchAction: 'manipulation' }}>
         <h2 style={{ position: 'absolute', left: '60px', right: '60px', top: '32px', margin: '0', textAlign: 'center', fontFamily: JALNAN, fontWeight: 400, fontSize: '24px', lineHeight: '36px', color: '#ffffff' }}>이미지를 길게 눌러 저장</h2>
         <button type="button" aria-label="이미지 닫기" onClick={() => this.setState({ big: null })} style={{ position: 'absolute', right: '8px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
-        <img src={list[i].src} alt={list[i].name} style={{ position: 'absolute', left: '57.5px', top: '90px', width: '360px', height: '640px', boxSizing: 'border-box', border: '4px solid #ffffff', userSelect: 'auto', WebkitUserSelect: 'auto', WebkitTouchCallout: 'default' }} />
+        <img src={list[i].src} alt={list[i].name} style={{ position: 'absolute', left: '57.5px', top: '90px', width: '360px', height: '640px', boxSizing: 'border-box', border: '4px solid #ffffff', userSelect: 'text', WebkitUserSelect: 'text' }} data-hold />
         {list.length > 1 && (
           <div style={{ position: 'absolute', left: '0', right: '0', top: '752px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '28px', color: '#ffffff', fontSize: '20px', fontWeight: 900 }}>
             {arrow(-1, i === 0, '이전 이미지', 'M14 4l-7 7 7 7')}

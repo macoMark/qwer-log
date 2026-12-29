@@ -7,12 +7,16 @@ export function loadYouTube() {
     const before = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       before?.();
+      clearTimeout(late);
       done(window.YT);
     };
+    // 일부만 받고 멈추면 끝나지 않으므로 시간을 정해 두고 다시 받을 수 있게 한다
+    const late = setTimeout(() => s.onerror(), 10000);
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     s.async = true;
     s.onerror = () => {
+      clearTimeout(late);
       api = null;
       s.remove();
       fail(new Error('YouTube API'));

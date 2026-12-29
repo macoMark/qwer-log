@@ -24,6 +24,8 @@ export function Bars({ nav, on, off, z }) {
     ready()              상호작용과 움직임이 끝났으면 true. 그때부터 머무는 시간을 잰다
     lock(p)              true면 눌러도 넘어가지 않는다
     fwd()                한 단계 앞으로. 더 갈 단계가 없으면 false
+    back()               한 단계 뒤로. 뒤로 갈 단계가 없으면 false
+    esc()                띄워 둔 창이 있으면 닫고 true
     dragStart(p), dragMove(p, p0), dragEnd()
     static pics(d)       이 카드가 쓰는 그림 주소. 재생기가 미리 받는다
   props.still이 있으면 저장용 그림이다. 움직임과 상호작용 없이 다 끝난 모습을 바로 그린다.
@@ -41,7 +43,8 @@ export default class Card extends Component {
     if (this.props.still) return this.view({ ...this.cardVals(), goPrev: NONE.prev, goNext: NONE.next, goClose: NONE.close });
     const N = this.props.nav;
     N.card = this;
-    const lift = () => {
+    const lift = e => {
+      if (e && !e.isPrimary) return;
       const t = this.touch;
       N.held = false;
       if (t?.on && t.drag) {
@@ -50,6 +53,7 @@ export default class Card extends Component {
       }
       if (t) t.on = false;
     };
+    N.lift = lift;
     return this.view({
       ...this.cardVals(),
       goPrev: () => N.prev(),
@@ -57,14 +61,16 @@ export default class Card extends Component {
       goClose: () => N.close(),
       noDrag: e => e.preventDefault(),
       navDown: e => {
+        // 끌고 있는데 다른 손가락이 닿아도 끊기지 않는다
+        if (!e.isPrimary) return;
         this.touch = null;
-        if (e.button > 0 || !e.isPrimary || e.target.closest('button, a, input')) return;
+        if (e.button > 0 || e.target.closest('button, a, input')) return;
         this.touch = { on: true, p: this.spot(e), t: Date.now(), moved: false, drag: false };
         N.held = true;
       },
       navMove: e => {
         const t = this.touch;
-        if (!t?.on) return;
+        if (!t?.on || !e.isPrimary) return;
         const p = this.spot(e);
         if (!t.moved && Math.hypot(p.x - t.p.x, p.y - t.p.y) > 8) {
           t.moved = true;
@@ -84,7 +90,7 @@ export default class Card extends Component {
         this.touch = null;
         if (!t || t.moved || Date.now() - t.t > 500 || e.target.closest('button, a, input')) return;
         if (this.lock?.(t.p)) return;
-        if (t.p.x < 130) N.prev();
+        if (t.p.x < 130) this.back?.() || N.prev();
         else if (!this.fwd?.()) N.next();
       },
     });

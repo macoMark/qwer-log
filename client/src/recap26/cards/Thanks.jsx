@@ -48,7 +48,12 @@ export default class Thanks extends Card {
   leave() {
     if (!this.state.out) {
       this.setState({ out: true });
-      this.timer = setTimeout(() => this.props.nav.next(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800);
+      // 앞 카드가 아직 걷히지 않았으면 넘어가지 못하므로 될 때까지 다시 부른다
+      const next = () => {
+        this.timer = setTimeout(next, 100);
+        this.props.nav.next();
+      };
+      this.timer = setTimeout(next, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800);
     }
     return true;
   }
@@ -70,7 +75,7 @@ export default class Thanks extends Card {
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd21f', backgroundImage: 'conic-gradient(#ffc60a 25%, transparent 0 50%, #ffc60a 0 75%, transparent 0)', backgroundSize: '78px 78px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd21f', backgroundImage: 'conic-gradient(#ffc60a 25%, transparent 0 50%, #ffc60a 0 75%, transparent 0)', backgroundSize: '78px 78px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <div data-warp aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: 'radial-gradient(circle at 50% 26%, rgba(255,220,200,.5), transparent 50%), linear-gradient(transparent 50%, rgba(120,0,0,.3)), repeating-conic-gradient(#f8432f 0 25%, #ef3522 0 50%) 0 0 / 78px 78px', backgroundOrigin: 'border-box' }} />
           <div aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: '#00a9f0', backgroundOrigin: 'border-box', animation: 'thanks-thhole .8s 0.05s cubic-bezier(.6,0,.9,.5) both' }} />
           <div aria-hidden="true" className="only" style={{ position: 'absolute', inset: '0 -42.5px', border: '0 solid transparent', borderWidth: '0 42.5px', background: '#b4dc2c', backgroundOrigin: 'border-box', animation: 'thanks-thhole .8s 0.7s cubic-bezier(.6,0,.9,.5) both' }} />
@@ -119,7 +124,7 @@ export default class Thanks extends Card {
           <Bars nav={this.props.nav} on="#17131a" off="rgba(23,19,26,0.25)" z={5} />
           <button type="button" data-nav="prev" onClick={goPrev} aria-label="이전 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
           <button type="button" data-nav="next" onClick={goNext} aria-label="다음 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '130px', top: '70px', width: '302.5px', height: '774px', pointerEvents: 'none' }} />
-          <button type="button" aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
+          <button type="button" aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
         </div></div>
       </>
     );

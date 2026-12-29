@@ -121,7 +121,7 @@ export async function paint(root, W, H, breathe) {
   const top = await read(root, breathe), K = W / top.box.w;
   const got = new Map(await Promise.all([...needed(top)].map(async s => [s, await pic(s)])));
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
-  // 다 그린 뒤 바로 파일로 바꾸므로 처음부터 그렇게 쓰겠다고 알린다. 안 그러면 마지막에 한꺼번에 그리느라 화면이 멈춘다
+  // 다 그린 뒤 바로 파일로 바꾸므로 처음부터 그렇게 쓰겠다고 알린다
   const main = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   main.imageSmoothingQuality = 'high';
   main.fillStyle = '#000';
@@ -484,7 +484,7 @@ export async function paint(root, W, H, breathe) {
       if (parent.s.visibility !== 'hidden') letters(ctx, n, parent.s);
       return;
     }
-    await breathe();
+    await breathe(() => main.getImageData(0, 0, 1, 1));
     const { s, box: b } = n;
     if (s.opacity === '0') return;
     ctx.save();

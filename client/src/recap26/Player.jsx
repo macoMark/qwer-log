@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Warp from './cards/Warp';
 import Song from './cards/Song';
 import Count from './cards/Count';
@@ -33,7 +33,7 @@ const CARDS = [
   { id: 'save', C: Save, stay: 10 },
 ];
 
-// 그림 한 묶음 받기. 하나가 실패해도 넘어간다
+// 그림 한 묶음 받기. 하나가 실패하거나 멈춰도 넘어간다
 const cache = new Map();
 const fetchPic = src => {
   if (!cache.has(src)) {
@@ -42,6 +42,7 @@ const fetchPic = src => {
       im.onload = () => (im.decode ? im.decode().then(done, done) : done());
       im.onerror = () => { cache.delete(src); done(); };
       im.src = src;
+      setTimeout(done, 8000);
     }));
   }
   return cache.get(src);
@@ -49,13 +50,15 @@ const fetchPic = src => {
 
 // 화면을 9:16으로 채운다. 더 길면 위아래를 검게 남기고, 더 짧으면 카드가 다 보이도록 줄인다
 function useScale() {
-  const read = () => {
-    const v = window.visualViewport, w = window.innerWidth, h = Math.min(window.innerHeight, v && v.scale === 1 ? v.height : Infinity);
-    return Math.min(w / 390, h / 693);
+  // 두 손가락으로 확대한 동안에는 크기를 그대로 둔다. 아이폰은 확대하면 창 크기도 작게 알려준다
+  const read = old => {
+    const v = window.visualViewport;
+    if (old && v && Math.abs(v.scale - 1) > 0.01) return old;
+    return Math.min(window.innerWidth / 390, Math.min(window.innerHeight, v ? v.height : Infinity) / 693);
   };
-  const [k, set] = useState(read);
+  const [k, set] = useState(() => read());
   useEffect(() => {
-    const on = () => set(read());
+    const on = () => set(read);
     window.addEventListener('resize', on);
     window.visualViewport?.addEventListener('resize', on);
     return () => {
@@ -66,13 +69,27 @@ function useScale() {
   return k;
 }
 
+// 앱 안 브라우저는 휴대폰의 글자 크기 설정만큼 글자만 키우기도 한다. 카드가 어긋나지 않게 그만큼 되돌린다
+function evenText(box) {
+  const probe = Object.assign(document.createElement('span'), { textContent: '가나다라' });
+  probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:400 100px sans-serif";
+  box.append(probe);
+  const q = document.createElement('canvas').getContext('2d');
+  q.font = '400 100px sans-serif';
+  const k = probe.getBoundingClientRect().width / q.measureText('가나다라').width;
+  probe.remove();
+  if (Math.abs(k - 1) > 0.03) box.style.setProperty('-webkit-text-size-adjust', 100 / k + '%');
+}
+
 export default function Player({ d, onClose, start = 0 }) {
   const cards = useMemo(() => CARDS.filter(c => !c.when || c.when(d)), [d]);
   const pics = useMemo(() => cards.map(c => c.C.pics?.(d) || []), [cards, d]);
-  const [{ i, old, seen, end }, setState] = useState({ i: start, old: -1, seen: start, end: false });
+  const [{ i, old, keep, end }, setState] = useState({ i: start, old: -1, keep: -1, end: false });
   const [open, setOpen] = useState(false);
   const scale = useScale();
   const box = useRef(null);
+  const top = useRef(null);
+  const navRef = useRef([]);
   const live = useRef({ i: start, old: -1, spent: 0, page: 0, at: 0, end: false, loaded: new Set() });
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
@@ -87,14 +104,16 @@ export default function Player({ d, onClose, start = 0 }) {
   const go = useCallback(to => {
     const L = live.current;
     // 앞 장은 다음 장이 그려질 때까지 밑에 남겨 둔다. 그래야 넘어가는 순간 빈 화면이 끼지 않는다
-    if (to < 0 || to >= cards.length || L.old >= 0 || L.end) return;
+    if (to < 0 || to >= cards.length || to === L.i || L.old >= 0 || L.end) return;
     passShot(cards[L.i].id);
+    const leaving = navRef.current[L.i], song = leaving.card?.stay;
+    leaving.held = navRef.current[to].held = false;
     L.old = L.i;
     L.i = to;
     L.at = performance.now();
     L.spent = 0;
     L.page = 0;
-    setState(s => ({ ...s, i: to, old: s.i, seen: Math.max(s.seen, to) }));
+    setState(s => ({ ...s, i: to, old: s.i, keep: song === undefined ? s.keep : song ? s.i : -1 }));
     load(to);
   }, [cards, load]);
 
@@ -102,12 +121,18 @@ export default function Player({ d, onClose, start = 0 }) {
     if (live.current.end) return;
     live.current.end = true;
     setState(s => ({ ...s, end: true }));
-    setTimeout(() => close.current(), 380);
+    live.current.bye = setTimeout(() => close.current(), 380);
+  }, []);
+  // 닫히는 사이에 뒤로 가기를 누르면 두 번 돌아가지 않게 한다
+  useEffect(() => {
+    const L = live.current;
+    return () => clearTimeout(L.bye);
   }, []);
 
   const navs = useMemo(() => cards.map((c, k) => ({
-    index: k, total: cards.length, card: null, held: false, again: false, prev: () => go(k - 1), next: () => go(k + 1), close: quit,
+    index: k, total: cards.length, card: null, lift: null, held: false, again: false, prev: () => go(k - 1), next: () => go(k + 1), close: quit,
   })), [cards, go, quit]);
+  useLayoutEffect(() => { navRef.current = navs; }, [navs]);
 
   // 첫 카드의 그림과 글꼴이 오면 시작한다. 너무 오래 걸리면 기다리지 않는다
   useEffect(() => {
@@ -167,29 +192,39 @@ export default function Player({ d, onClose, start = 0 }) {
   useEffect(() => {
     const on = e => {
       const k = live.current.i, card = navs[k].card;
-      if (e.key === 'Escape') quit();
+      if (e.key === 'Escape') card?.esc?.() || quit();
       else if (e.target.closest?.('input')) return;
-      else if (e.key === 'ArrowLeft') go(k - 1);
+      else if (e.key === 'ArrowLeft') card?.back?.() || go(k - 1);
       else if (e.key === 'ArrowRight' && card && !(card.lock && card.ready && !card.ready() && !card.fwd) && !card.fwd?.()) go(k + 1);
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
   }, [navs, go, quit]);
 
-  // 뒤에 있는 화면이 같이 움직이지 않게 한다
+  // 카드 밖에서 손을 떼도 누르고 있던 것을 푼다
   useEffect(() => {
-    const b = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = b; };
+    const on = e => navs[live.current.i].held && navs[live.current.i].lift?.(e.type === 'blur' ? undefined : e);
+    const names = ['pointerup', 'pointercancel', 'blur'];
+    names.forEach(n => window.addEventListener(n, on));
+    return () => names.forEach(n => window.removeEventListener(n, on));
+  }, [navs]);
+
+  // 뒤에 있는 화면이 같이 움직이거나 당겨서 새로고침되지 않게 한다
+  useEffect(() => {
+    const look = { overflow: 'hidden', overscrollBehavior: 'none', background: '#000' }, both = [document.documentElement, document.body];
+    const before = both.map(el => Object.keys(look).map(k => [k, el.style[k]]));
+    both.forEach(el => Object.assign(el.style, look));
+    evenText(top.current);
+    return () => both.forEach((el, n) => Object.assign(el.style, Object.fromEntries(before[n])));
   }, []);
 
   return (
-    <div className="r26" role="dialog" aria-modal="true" aria-label="2026 QWER RECAP">
+    <div ref={top} className="r26" onContextMenu={e => e.target.closest('[data-hold]') || e.preventDefault()} role="dialog" aria-modal="true" aria-label="2026 QWER RECAP">
       <div ref={box} style={{ width: 390 * scale, height: 693 * scale, position: 'relative', overflow: 'hidden', borderRadius: 10, transition: 'transform .35s ease-in', transform: end ? 'translateY(110vh)' : 'none' }}>
         <div style={{ width: 390, height: 693, transform: `scale(${scale})`, transformOrigin: '0 0', position: 'absolute', left: 0, top: 0 }}>
           {open && cards.map((c, k) => {
             // 떠난 카드는 지운다. 돌아오면 처음부터 다시 한다. 노래 고르기만 남겨서 고른 노래가 끊기지 않게 한다
-            if (k !== i && k !== old && !(c.id === 'song' && seen >= k)) return null;
+            if (k !== i && k !== old && k !== keep) return null;
             const now = k === i;
             return (
               <div key={c.id} data-card={k} data-id={c.id} className={now ? 'r26-card' : 'r26-card r26-off'} inert={!now} style={{ zIndex: now ? 2 : k === old ? 1 : 0 }}>

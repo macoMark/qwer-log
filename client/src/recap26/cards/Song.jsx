@@ -20,7 +20,7 @@ const SONGS = [
   ['세레머니', 'uXgk1YLRIN0', 'c-blue', '#00a9f0'],
   ['SHOW DOWN', 'uqPtMoO6POs', 'c-lime', '#b4dc2c'],
 ];
-// 유튜브 규칙에 맞춰 폭 360px 휴대폰에서도 화면이 200x200px보다 작아지지 않는 크기다
+// 유튜브가 권하는 200x200px보다 작아지지 않게 되도록 크게 잡는다
 const SCREEN = { position: 'absolute', left: '57px', top: '186px', width: '276px', height: '264px', borderRadius: '27px', overflow: 'hidden' };
 const EQ = [[.52, .1], [.41, .35], [.63, .5], [.46, .2], [.57, .42]];
 
@@ -31,7 +31,8 @@ export default class Song extends Card {
   constructor(props) {
     super(props);
     // picked: 고른 노래. show: 영상이 보이는지. flip: 채널이 바뀌는 지지직
-    this.state = { picked: null, show: false, flip: false };
+    // run: 소리가 나오고 있거나 곧 나온다
+    this.state = { picked: null, show: false, flip: false, run: false };
     this.box = el => { this.el = el; };
   }
 
@@ -63,10 +64,11 @@ export default class Song extends Card {
             // 준비되기 전에 고른 노래. 누른 순간이 지나서 저절로 재생되지 않을 수 있으니 영상을 곧 보여준다
             this.player.loadVideoById(SONGS[this.state.picked][1]);
             clearTimeout(this.wait);
-            this.wait = setTimeout(() => this.setState({ show: true }), 2500);
+            this.wait = setTimeout(() => this.setState({ show: true }), 1500);
           },
           onStateChange: e => {
             if (this.turn !== turn || this.state.picked === null) return;
+            this.setState({ run: e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING });
             if (e.data === YT.PlayerState.PLAYING) {
               clearTimeout(this.wait);
               this.setState({ show: true });
@@ -92,7 +94,7 @@ export default class Song extends Card {
     clearTimeout(this.flipEnd);
     clearTimeout(this.wait);
     if (this.live) this.player.stopVideo();
-    this.setState({ picked: null, show: false, flip: false });
+    this.setState({ picked: null, show: false, flip: false, run: false });
   }
 
   // 테이프를 누르면 바로 그 노래를 튼다. 다른 테이프를 누르면 바뀌고, 듣던 테이프를 다시 누르면 멈춘다
@@ -106,10 +108,24 @@ export default class Song extends Card {
     clearTimeout(this.wait);
     if (this.live) this.player.loadVideoById(SONGS[i][1]);
     else if (!this.player) this.open();
-    this.setState({ picked: i, show: false, flip: true });
+    this.setState({ picked: i, show: false, flip: true, run: false });
     this.flipEnd = setTimeout(() => this.setState({ flip: false }), 320);
     // 저절로 재생되지 않는 브라우저에서는 영상을 보여줘서 직접 누를 수 있게 한다. 영상을 아예 못 받았으면 멈춘다
-    this.wait = setTimeout(() => (this.live ? this.setState({ show: true }) : this.stop()), this.live ? 2500 : 8000);
+    this.wait = setTimeout(() => (this.live ? this.setState({ show: true }) : this.stop()), this.live ? 1500 : 8000);
+  }
+
+  // 저절로 재생되지 않았으면 넘어가기 전에 영상을 보여줘서 직접 누를 수 있게 한다
+  start() {
+    const { run, show } = this.state;
+    if (this.live && !run && !show) {
+      clearTimeout(this.wait);
+      this.setState({ show: true });
+    } else this.props.nav.next();
+  }
+
+  // 다른 카드로 가도 남겨 둘지. 고른 노래가 없으면 유튜브를 치운다
+  get stay() {
+    return this.state.picked !== null;
   }
 
   ready() {
@@ -123,12 +139,12 @@ export default class Song extends Card {
 
   view(v) {
     const { navDown, navMove, navUp, navTap, noDrag, inScreen, inBtn, goPrev, goNext, goClose } = v;
-    const { picked, show, flip } = this.state;
+    const { picked, show, flip, run } = this.state;
     const idle = picked === null;
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd52b', backgroundImage: 'radial-gradient(#ffc400 5px, transparent 5.5px)', backgroundSize: '26px 26px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', backgroundColor: '#ffd52b', backgroundImage: 'radial-gradient(#ffc400 5px, transparent 5.5px)', backgroundSize: '26px 26px', backgroundOrigin: 'border-box', fontFamily: '\'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <h1 style={{ position: 'absolute', left: '0', right: '0', top: '43px', margin: '0', textAlign: 'center', fontFamily: '\'QL Jalnan\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '29px', lineHeight: 1.18, animation: 'song-sgt .35s ease-out both' }}>노래 하나 들으면서<br />시작할까요?</h1>
           <div style={{ position: 'absolute', inset: '0', transformOrigin: '195px 529px', pointerEvents: 'none', animation: 'song-sgtv 0.987s .15s both' }}>
             <img src={img('tv')} alt="" style={{ position: 'absolute', left: '16px', top: '108px', width: '358px', height: '423px' }} />
@@ -140,7 +156,7 @@ export default class Song extends Card {
             {!idle && (
               <div style={{ ...SCREEN, background: '#17131a', color: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
                 <div aria-hidden="true" style={{ height: '64px', display: 'flex', alignItems: 'flex-end', gap: '7px' }}>
-                  {EQ.map(([t, d]) => <span key={t} style={{ width: '13px', height: '64px', borderRadius: '3px', background: SONGS[picked][3], transformOrigin: '50% 100%', animation: `song-eq ${t}s ease-in-out -${d}s infinite alternate` }} />)}
+                  {EQ.map(([t, d]) => <span key={t} style={{ width: '13px', height: '64px', borderRadius: '3px', background: SONGS[picked][3], transformOrigin: '50% 100%', animation: `song-eq ${t}s ease-in-out -${d}s infinite alternate`, animationPlayState: run ? 'running' : 'paused' }} />)}
                 </div>
                 <span role="status" style={{ fontSize: '18px', fontWeight: 900 }}>{SONGS[picked][0]}</span>
               </div>
@@ -150,7 +166,7 @@ export default class Song extends Card {
               <div aria-hidden="true" style={{ ...SCREEN, background: '#3a3a40' }}><div style={{ position: 'absolute', left: '0', right: '0', top: '-60px', height: '390px', background: 'repeating-linear-gradient(#d9d9de 0 2px, #55555c 2px 5px, #f4f4f6 5px 6px, #26262b 6px 11px, #8c8c94 11px 13px)', animation: 'song-noise 0.09s steps(3) infinite' }} /></div>
             )}
           </div>
-          <div role="group" aria-label="노래 고르기" style={{ position: 'absolute', left: '2px', right: '2px', top: '533px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px 10px' }}>
+          <div role="group" aria-label="노래 고르기" style={{ position: 'absolute', left: '2px', right: '2px', top: '529px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px 10px' }}>
             {SONGS.map(([name, , pic], i) => {
               const on = picked === i;
               return (
@@ -162,12 +178,12 @@ export default class Song extends Card {
             })}
           </div>
           {idle
-            ? <button type="button" onClick={goNext} style={{ animation: inBtn, position: 'absolute', left: '-12px', right: '-12px', top: '754px', height: '60px', border: '2px solid #17131a', borderRadius: '999px', background: '#ffffff', color: '#17131a', fontSize: '19px', fontWeight: 700 }}>노래 없이 볼게요</button>
-            : <button type="button" onClick={goNext} style={{ position: 'absolute', left: '-12px', right: '-12px', top: '754px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: '#ffffff', fontSize: '19px', fontWeight: 700 }}>이 노래로 시작</button>}
+            ? <button type="button" onClick={goNext} style={{ animation: inBtn, position: 'absolute', left: '-12px', right: '-12px', top: '760px', height: '60px', border: '2px solid #17131a', borderRadius: '999px', background: '#ffffff', color: '#17131a', fontSize: '19px', fontWeight: 700 }}>노래 없이 볼게요</button>
+            : <button type="button" onClick={() => this.start()} style={{ position: 'absolute', left: '-12px', right: '-12px', top: '760px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: '#ffffff', fontSize: '19px', fontWeight: 700 }}>이 노래로 시작</button>}
           <Bars nav={this.props.nav} on="#17131a" off="rgba(23,19,26,0.25)" z={5} />
           <button type="button" data-nav="prev" onClick={goPrev} aria-label="이전 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
           <button type="button" data-nav="next" onClick={goNext} aria-label="다음 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '130px', top: '70px', width: '302.5px', height: '774px', pointerEvents: 'none' }} />
-          <button type="button" data-ui aria-label="닫기" style={{ position: 'absolute', right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
+          <button type="button" data-ui aria-label="닫기" style={{ position: 'absolute', right: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
         </div></div>
       </>
     );

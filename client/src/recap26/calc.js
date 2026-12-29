@@ -145,7 +145,7 @@ export function fanType(list, events, home, far, title) {
   if (top === 'sign') return { key: top, rows: [['팬싸', sign.length + '번'], ['전체 중 팬싸', pct(sign.length)], ['팬싸 제일 많이 간 달', most(sign, month)[0] + '월']] };
   if (top === 'bus') return { key: top, rows: [['먼 지역 방문', road.length + '번'], ['찾아간 도시', uniq(road.map(city)).length + '곳'], ['제일 먼 곳', city(farthest(road, from))]] };
   if (top === 'univ') return { key: top, rows: [['대학축제', univ.length + '번'], ['첫 등교', univ[0].title.split(' ')[0]], ['제일 먼 캠퍼스', farthest(univ, from).title.split(' ')[0]]] };
-  if (top === 'work') return { key: top, rows: [['평일에 만난 날', work.length + '번'], ['전체 중 평일', pct(work.length)], ['제일 자주 간 요일', DOW[most(work, dow)[0]]]] };
+  if (top === 'work') return { key: top, rows: [['평일에 만난 횟수', work.length + '번'], ['전체 중 평일', pct(work.length)], ['제일 자주 간 요일', DOW[most(work, dow)[0]]]] };
   if (n <= 3) return { key: 'few', rows: [['첫 만남', kday(list[0])], ['그날의 오프', TYPE_NAME[list[0].type]], ['그날의 요일', DOW[dow(list[0])]]] };
   if (bn / n >= 0.4) return { key: 'bolt', rows: [['몰아친 달', bm + '월'], ['그달에 만난 횟수', bn + '번'], ['전체 중', pct(bn)]] };
   const season = [['봄', [3, 4, 5]], ['여름', [6, 7, 8]], ['가을', [9, 10, 11]], ['겨울', [12, 1, 2]]].filter(s => s[1].some(m => got.includes(m))).map(s => s[0]);

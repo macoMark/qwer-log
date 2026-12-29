@@ -28,10 +28,10 @@ function layout(d) {
     const hop = d.seats[k].m === best.m ? bestAt + (i % 6) * 0.06 : r >= 0 ? runAt + r * step : null;
     return { x, y, motion: `month-plug .32s ${sec(0.7 + i * each)}s ease-out both` + (hop === null ? '' : `, month-hop .5s ${sec(hop)}s ease-in-out`) };
   });
-  // 연속으로 만난 자리를 묶는 노란 테. 바로 옆이면 하나로 잇는다
+  // 연속으로 만난 자리를 묶는 노란 테. 바로 옆이면 하나로 잇는다. 1번이면 이을 것이 없다
   const groups = [];
   run.forEach((k, i) => {
-    if (!at[k]) return;
+    if (!at[k] || run.length < 2) return;
     const g = groups.at(-1);
     if (g && g.last === k - 1 && at[k - 1][1] === at[k][1] && d.seats[k - 1].m === d.seats[k].m) g.last = k;
     else groups.push({ first: k, last: k, i });
@@ -85,7 +85,7 @@ export default class Month extends Card {
     return (
       <>
         <style>{CSS}</style>
-        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 50% 40%, rgba(255,255,255,.4), transparent 60%), linear-gradient(transparent 60%, rgba(170,50,0,.3)), repeating-linear-gradient(90deg, #ff9430 0 39px, #ff8a1f 39px 78px)', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
+        <div data-root onPointerDown={navDown} onPointerMove={navMove} onPointerUp={navUp} onPointerCancel={navUp} onClick={navTap} onDragStart={noDrag} style={{ userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pinch-zoom', width: '390px', height: '693px', boxSizing: 'border-box', position: 'relative', overflow: 'hidden' }}><div data-stage style={{ position: 'absolute', left: '0', top: '0', width: '475px', height: '844px', boxSizing: 'border-box', border: '0 solid transparent', borderWidth: '0 42.5px', transform: 'scale(0.82105, 0.82109)', transformOrigin: '0 0', background: 'radial-gradient(circle at 50% 40%, rgba(255,255,255,.4), transparent 60%), linear-gradient(transparent 60%, rgba(170,50,0,.3)), repeating-linear-gradient(90deg, #ff9430 0 39px, #ff8a1f 39px 78px)', backgroundOrigin: 'border-box', fontFamily: 'Pretendard, \'Noto Sans KR\', system-ui, sans-serif', color: '#17131a' }}>
           <h1 style={{ position: 'absolute', left: '0', right: '0', top: '50px', margin: '0', textAlign: 'center', ...TITLE, fontSize: '30px', lineHeight: 1.16 }}>나의 출석판</h1>
           <div role="img" aria-label={`출석률 ${rate}%, ${summary}`} style={{ position: 'absolute', left: '0px', top: '98px', width: '390px', height: '532px', animation: 'month-enterMonth .6s ease-out' }}>
             <img src={img('board')} alt="" style={{ position: 'absolute', inset: '0', width: '390px', height: '532px', filter: 'drop-shadow(0 12px 10px rgba(120,40,0,.45))' }} />
@@ -112,7 +112,7 @@ export default class Month extends Card {
           <Bars nav={this.props.nav} on="#17131a" off="rgba(23,19,26,0.25)" z={5} />
           <button type="button" data-ui data-nav="prev" onClick={goPrev} aria-label="이전 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />
           <button type="button" data-ui data-nav="next" onClick={goNext} aria-label="다음 카드" style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '130px', top: '70px', width: '302.5px', height: '774px', pointerEvents: 'none' }} />
-          <button type="button" data-ui aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-34px', top: '26px', width: '44px', height: '44px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
+          <button type="button" data-ui aria-label="닫기" style={{ position: 'absolute', zIndex: 5, right: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#17131a', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={goClose}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 4l14 14M18 4L4 18" /></svg></button>
         </div></div>
       </>
     );

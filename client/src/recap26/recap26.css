@@ -4,6 +4,8 @@
 .r26 button, .r26 input { box-sizing: border-box; font-family: inherit; }
 .r26 button { cursor: pointer; line-height: normal; letter-spacing: normal; }
 .r26 img, .r26 svg, .r26 iframe { display: inline; vertical-align: baseline; max-width: none; }
+.r26 img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.r26 img[data-hold] { -webkit-touch-callout: default; }
 .r26 svg { overflow: hidden; }
 .r26 h1, .r26 h2, .r26 p, .r26 dl, .r26 dd, .r26 ol, .r26 ul { margin: 0; padding: 0; }
 .r26 ol, .r26 ul { list-style: none; }

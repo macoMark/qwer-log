@@ -1,6 +1,6 @@
 // 저장할 이미지를 리캡을 보는 동안 한 장씩 미리 만든다.
 // 재생기가 열릴 때 startShots(d), 카드를 떠날 때마다 passShot(카드 이름), 닫힐 때 stopShots()를 부른다.
-// 지나간 카드만 만들고, 나머지는 저장 카드에 도착하면 채운다. 저장 카드는 startShots(d)로 같은 것을 받아 쓴다
+// 지나간 카드부터 만들고, 틈이 나면 아직 안 본 카드도 미리 만든다. 저장 카드에 도착하면 서두른다. 저장 카드는 startShots(d)로 같은 것을 받아 쓴다
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -26,15 +26,15 @@ const frame = () => new Promise(r => {
 function plan(d) {
   const pages = Math.min(3, Math.ceil(d.keys.length / 9));
   return [
-    { id: 'count', name: '만난 횟수', C: Count },
-    { id: 'month', name: '출석판', C: Month },
-    { id: 'type', name: '최애 오프', C: Type },
-    d.cities.length > 0 && { id: 'city', name: '다녀온 도시', C: City },
+    { id: 'count', name: '만난 횟수', C: Count, tone: '#1ea8ee' },
+    { id: 'month', name: '출석판', C: Month, tone: '#ff8d24' },
+    { id: 'type', name: '최애 오프', C: Type, tone: '#ff64ae' },
+    d.cities.length > 0 && { id: 'city', name: '다녀온 도시', C: City, tone: '#1fb7a5' },
     // 사용자가 찍은 거리가 들어가므로, 돌아가서 다시 맞히면 새로 만든다
-    d.hasDistance && { id: 'distance', name: '다닌 거리', C: Distance, redo: true },
-    { id: 'fan', name: '팬 유형', C: Fan },
-    ...Array.from({ length: pages }, (_, i) => ({ id: 'keys' + (i + 1), card: 'keys', name: '받은 키링' + (i ? ' ' + (i + 1) : ''), C: Keys, page: i })),
-    { id: 'end', name: '마무리', C: End },
+    d.hasDistance && { id: 'distance', name: '다닌 거리', C: Distance, tone: '#a9d832', redo: true },
+    { id: 'fan', name: '팬 유형', C: Fan, tone: '#2c2b83' },
+    ...Array.from({ length: pages }, (_, i) => ({ id: 'keys' + (i + 1), card: 'keys', name: '받은 키링' + (i ? ' ' + (i + 1) : ''), C: Keys, tone: '#dcb98c', page: i })),
+    { id: 'end', name: '마무리', C: End, tone: '#f3503a' },
   ].filter(Boolean);
 }
 
@@ -67,6 +67,9 @@ export async function shoot(C, d, page, breathe = async () => {}) {
   }
 }
 
+// 보고 있는 카드가 아직 움직이는지. 계속 흔들리는 장식은 세지 않는다
+const moving = () => document.querySelector('.r26-card:not(.r26-off)')?.getAnimations?.({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity);
+
 class Shots {
   constructor(d) {
     this.d = d;
@@ -76,6 +79,7 @@ class Shots {
     this.rush = false;
     this.dead = false;
     this.busy = false;
+    this.warm = false;
   }
 
   // 카드를 떠났다
@@ -87,6 +91,7 @@ class Shots {
         this.drop(s);
       }
       s.go = true;
+      this.warm = true;
     }
     this.work();
   }
@@ -103,16 +108,22 @@ class Shots {
     this.busy = true;
     let last = performance.now();
     // 조금씩 나눠 그려서 보고 있는 카드의 움직임이 끊기지 않게 한다
-    const breathe = async () => {
+    // flush: 밀려 있는 그리기를 지금 끝내게 한다. 안 그러면 파일로 바꿀 때 한꺼번에 하느라 화면이 멈춘다
+    let count = 0;
+    const breathe = async flush => {
       if (this.dead) throw new Error('닫힘');
+      if (flush && ++count % 8 === 0) flush();
       if (performance.now() - last < (this.rush ? 24 : 5)) return;
       await (this.rush ? wait(0) : idle());
       last = performance.now();
     };
     let s;
-    while (!this.dead && (s = this.list.find(q => !q.file && !q.failed && (q.go || this.rush)))) {
-      // 새 카드가 자리를 잡고 나서 시작한다
-      for (let i = 0; i < 8 && !this.rush; i++) await wait(100);
+    const next = ok => this.list.find(q => !q.file && !q.failed && ok(q));
+    // 사용자가 찍은 거리는 찍기 전에 만들 수 없다
+    while (!this.dead && (s = next(q => q.go) || next(q => this.rush || (this.warm && !q.redo)))) {
+      // 새 카드의 움직임이 끝나고 나서 시작한다. 오래 움직이면 기다리지 않는다
+      await wait(this.rush ? 0 : 300);
+      for (let i = 0; i < 60 && !this.rush && !this.dead && moving(); i++) await wait(100);
       const turn = s.turn;
       try {
         const blob = await shoot(s.C, this.d, s.page, breathe);
