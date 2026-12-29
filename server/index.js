@@ -71,8 +71,9 @@ app.post('/api/auth/login', (req, res) => {
 // ... Auth routes above
 
 // Event Routes
+// 2025년 일정만 내려준다. 2026년 일정은 새 화면을 공개할 때까지 이 사이트에 보이지 않아야 한다
 app.get('/api/events', (req, res) => {
-    db.all("SELECT * FROM events ORDER BY date ASC", [], (err, rows) => {
+    db.all("SELECT * FROM events WHERE date LIKE '2025-%' ORDER BY date ASC", [], (err, rows) => {
         if (err) {
             return res.status(500).json({ error: err.message });
         }
