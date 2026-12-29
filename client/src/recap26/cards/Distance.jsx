@@ -166,7 +166,7 @@ export default class Distance extends Card {
                   <svg width="170" height="126" viewBox="0 0 170 126" style={{ position: 'absolute', left: '0', top: '0', zIndex: 1 }}><g transform="rotate(-14 82 62)"><path d="M10 62A72 20 0 0 1 154 62" fill="none" stroke="#e8327f" strokeWidth="3" strokeDasharray="6 5" /></g></svg>
                   <img src="/assets/r26/globe.webp" alt="" style={{ position: 'absolute', left: '30px', top: '10px', width: '104px', height: '104px', zIndex: 3, filter: 'drop-shadow(4px 8px 5px rgba(60,40,0,.42))', animation: 'distance-pop .45s .9s ease-out both' }} />
                   <svg width="170" height="126" viewBox="0 0 170 126" style={{ position: 'absolute', left: '0', top: '0', zIndex: 4 }}><g transform="rotate(-14 82 62)"><path d="M10 62A72 20 0 0 0 154 62" fill="none" stroke="#e8327f" strokeWidth="3" strokeDasharray="6 5" /></g></svg>
-                  <img src="/assets/r26/toyplane.webp" alt="" style={{ position: 'absolute', left: '46px', top: '38px', width: '72px', height: '48px', filter: 'drop-shadow(2px 5px 3px rgba(60,40,0,.4))', animation: orbit }} />
+                  <img src="/assets/r26/toyplane.webp" alt="" style={{ position: 'absolute', left: '46px', top: '38px', width: '72px', height: '48px', transform: 'translate(69.9px, -17.4px) rotate(-28deg) scale(.86)', zIndex: 5, filter: 'drop-shadow(2px 5px 3px rgba(60,40,0,.4))', animation: orbit }} />
                 </div>
                 <div style={{ position: 'absolute', left: '164px', top: '40px', width: '132px', height: '82px', display: 'flex', alignItems: 'center', justifyContent: 'center', ...TICKET, fontSize: gt, whiteSpace: 'nowrap', color: '#e8327f', animation: land }}>{to}</div>
               </>)}

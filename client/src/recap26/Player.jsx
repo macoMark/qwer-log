@@ -12,6 +12,7 @@ import Keys from './cards/Keys';
 import End from './cards/End';
 import Thanks from './cards/Thanks';
 import Save from './cards/Save';
+import { startShots, passShot, stopShots } from './save';
 import './recap26.css';
 
 // stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초. 노래 고르기는 저절로 넘기지 않는다(0).
@@ -87,6 +88,7 @@ export default function Player({ d, onClose, start = 0 }) {
     const L = live.current;
     // 앞 장은 다음 장이 그려질 때까지 밑에 남겨 둔다. 그래야 넘어가는 순간 빈 화면이 끼지 않는다
     if (to < 0 || to >= cards.length || L.old >= 0 || L.end) return;
+    passShot(cards[L.i].id);
     L.old = L.i;
     L.i = to;
     L.at = performance.now();
@@ -154,6 +156,12 @@ export default function Player({ d, onClose, start = 0 }) {
     }, 50);
     return () => clearInterval(timer);
   }, [open, navs, cards, go, quit]);
+
+  // 저장할 이미지는 지나온 카드부터 보는 동안 미리 만들어 둔다
+  useEffect(() => {
+    startShots(d);
+    return stopShots;
+  }, [d]);
 
   // 컴퓨터에서는 방향키와 Esc도 쓴다
   useEffect(() => {
