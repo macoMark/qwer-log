@@ -38,8 +38,9 @@ function RegionPage({ user }) {
       <main className="page sub region">
         <header className="sub-top">
           <button type="button" className="round" aria-label="뒤로 가기" onClick={back}><Prev /></button>
-          <h1>사는 곳을 골라주세요</h1>
+          <h1>사는 곳을 알려주세요</h1>
         </header>
+        <p className="region-why">알려주시면 더 많은 콘텐츠를 즐길 수 있어요</p>
         <section className={none ? 'places off' : 'places'}>
           <div className="sido" role="listbox" aria-label="시도">
             {SIDO.map(([name, places], i) => (

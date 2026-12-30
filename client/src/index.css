@@ -240,6 +240,7 @@ button {
 .to-login a { font-weight: 800; color: #be185d; }
 
 /* 사는 곳 */
+.region-why { flex: none; margin: 2px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--gray); }
 .region { height: 100vh; height: 100dvh; min-height: 420px; }
 .places { flex: 1; min-height: 0; margin-top: 18px; background: #ffffff; border-radius: 18px; overflow: hidden; position: relative; display: grid; grid-template-columns: 116px 1fr; grid-template-rows: minmax(0, 1fr); }
 /* 아래에 더 있다는 것이 보이게 끝을 흐린다 */
