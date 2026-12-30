@@ -16,7 +16,7 @@ import { startShots, passShot, stopShots } from './save';
 import { evenText } from './evenText';
 import './recap26.css';
 
-// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 팬 유형만 5초. 노래 고르기는 저절로 넘기지 않는다(0).
+// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 팬 유형은 5초, 받은 키링은 한 쪽에 걸린 개수에 따라 3초에서 6초(Keys의 dwell). 노래 고르기는 저절로 넘기지 않는다(0).
 // 이미지 저장은 아무것도 고르지 않으면 시간이 다 됐을 때, 저장하면 3초 뒤에 리캡을 닫는다. body: 움직임이 끝나기를 기다리는 본편 카드
 const CARDS = [
   { id: 'warp', C: Warp, stay: 7 },
@@ -136,7 +136,7 @@ export default function Player({ d, onClose, start = 0 }) {
     if (!open) return undefined;
     let last = performance.now();
     const timer = setInterval(() => {
-      const L = live.current, now = performance.now(), dt = Math.min(100, now - last), k = L.i, n = navs[k], card = n.card, { stay, body } = cards[k];
+      const L = live.current, now = performance.now(), dt = Math.min(100, now - last), k = L.i, n = navs[k], card = n.card, { body } = cards[k], stay = card?.dwell ? card.dwell() : cards[k].stay;
       last = now;
       const el = box.current?.querySelector(`[data-card="${k}"]`), bar = el?.querySelector('[data-bar]');
       if (L.old >= 0 && ((bar && now - L.at > 60) || now - L.at > 600)) {

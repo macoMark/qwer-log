@@ -49,6 +49,12 @@ export default class Keys extends Card {
     return this.state.p;
   }
 
+  // 이 쪽에 걸린 개수가 많을수록 오래 머문다. 1~2개 3초, 3~4개 4초, 5~7개 5초, 8~9개 6초
+  dwell() {
+    const n = Math.min(PER, this.props.d.keys.length - this.state.p * PER);
+    return 3 + Math.round((n - 1) * 3 / (PER - 1));
+  }
+
   // 톡 누르면 다음 쪽으로. 마지막 쪽이면 다음 카드로 넘어간다
   fwd() {
     if (this.state.p + 1 >= this.pages) return false;
