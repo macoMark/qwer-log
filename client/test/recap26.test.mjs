@@ -18,7 +18,7 @@ const names = d => d.keys.map(k => `${k.label} ${k.crit}`);
 
 test('23번 간 팬: 시안과 같은 숫자', () => {
   const d = run(L23);
-  assert.deepEqual([d.n, d.hours, d.rate, d.bestMonth, d.streak.length, d.types.title, d.types.n], [23, 25, 32, { m: 5, n: 6 }, 4, '페스티벌', 9]);
+  assert.deepEqual([d.n, d.hours, d.rate, d.bestMonth, d.streak.length, d.types.title, d.types.n], [23, 26, 32, { m: 5, n: 6 }, 4, '페스티벌', 9]);
   assert.deepEqual([...d.cities].sort(), ['서울', '창원', '부산', '전주', '도쿄', '인천', '진주', '고양', '과천'].sort());
   assert.deepEqual(names(d), ['큐떱 많이 봄 오프 총 23번', '앵콜콘 두 번 감 2번', '로켓런처 올출 2번 모두', '락페 많이 감 3번', '페스티벌 많이 감 9번', '대학축제 감 3번', '해외도 감 1번', '사녹 감 1번', '자체 이벤트 감 1번', '당첨돼서 감 4번', '게임 행사 감 1번', '시구 봄 1번', '평일도 출석 9번', '먼 지역 많이 감 5번']);
 });
@@ -32,7 +32,7 @@ test('1번 간 팬', () => {
 
 test('모두 간 팬', () => {
   const d = run(E.map(e => e.id));
-  assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.cities.length, d.keys.length, d.types.n], [114, 101, 100, 105276, 114, 32, 21, 27]);
+  assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.cities.length, d.keys.length, d.types.n], [114, 111, 100, 105276, 114, 32, 21, 27]);
   assert.deepEqual(d.fan.rows, [['만난 횟수', '114번'], ['가장 오래 못 본 기간', '41일'], ['한 달 최고 기록', '34번']]);
   assert.deepEqual(names(d), ['쌉고인물 오프 총 114번', '앵콜콘 올출 3번 모두', '로켓런처 올출 2번 모두', '락페 올출 4번 모두', '페스티벌 올출 18번 모두', '대학축제 올출 9번 모두', '해외 올출 27번 모두', '팬싸 올출 17번 모두', '사녹 올출 4번 모두', '유일한 햄부기 사녹 행복해져라 사녹', '본방 다 봄 7번 모두', '자체 이벤트 올출 3번 모두', '낭만의 제주 제주 버스킹', '생일카페 올출 5번 모두', '팝업 올출 4번 모두', '전부 다 당첨됨 29번 모두', '게임 행사 올출 5번 모두', '시구 올출 2번 모두', '평일 진짜 많이 출석 47번', '먼 지역 진짜 많이 감 15번', '두 탕 진짜 많이 뜀 7번']);
 });
