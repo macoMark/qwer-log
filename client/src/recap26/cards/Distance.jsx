@@ -67,10 +67,13 @@ export default class Distance extends Card {
     if (this.state.done) return;
     this.setState({ val: Math.max(0, Math.min(1000, Math.round(this.from + (p.x - p0.x) * 1000 / 276))), touched: true });
   }
-  // 답을 찍기 전에는 좌우를 눌러도 안 넘어간다
-  lock() {
-    return !this.state.done;
+  // 답을 찍기 전에는 운동화 트랙과 아래 버튼 둘레를 눌러도 안 넘어간다. 나머지는 다른 카드보다 좁은 양쪽 끝 4분의 1만 넘어간다
+  lock(p) {
+    if (this.state.done) return false;
+    return (p.y >= 430 && p.y < 616) || p.y >= 736 || (p.x >= 76 && p.x <= 314);
   }
+  // 답을 찍지 않아도 방향키로 넘어갈 수 있다
+  free = true;
   ready() {
     return this.state.done;
   }
@@ -107,7 +110,7 @@ export default class Distance extends Card {
       // 건드리기 전에는 앞뒤로 조금씩 움직여서 끌 수 있다고 알려준다
       nudge: !touched && !done ? 'distance-nudge 2.6s .9s ease-in-out infinite' : 'none',
       t1: done ? '이만큼' : '얼마나 멀리',
-      t2: done ? '다녔어요!' : '다녔을까?',
+      t2: done ? '다녔어요!' : '다녔을지 맞춰보세요!',
       btn: touched ? '이만큼!' : '바로 보기',
       px: 70 + 276 * Math.min(1, (KM <= 100 ? KM / 100 : Math.log10(KM) - 1) / n) - 30 + 'px',
       marks: MARKS.slice(0, n).map((m, i) => [m.toLocaleString('ko-KR'), 70 + 276 * (i + 1) / n - 38]),

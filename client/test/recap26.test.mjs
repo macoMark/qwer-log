@@ -20,7 +20,7 @@ test('23번 간 팬: 시안과 같은 숫자', () => {
   const d = run(L23);
   assert.deepEqual([d.n, d.hours, d.rate, d.bestMonth, d.streak.length, d.types.title, d.types.n], [23, 26, 32, { m: 5, n: 6 }, 4, '페스티벌', 9]);
   assert.deepEqual([...d.cities].sort(), ['서울', '창원', '부산', '전주', '도쿄', '인천', '진주', '고양', '과천'].sort());
-  assert.deepEqual(names(d), ['큐떱 많이 봄 오프 총 23번', '앵콜콘 두 번 감 2번', '로켓런처 올출 2번 모두', '락페 많이 감 3번', '페스티벌 많이 감 9번', '대학축제 감 3번', '해외도 감 1번', '사녹 감 1번', '자체 이벤트 감 1번', '당첨돼서 감 4번', '게임 행사 감 1번', '시구 봄 1번', '평일도 출석 9번', '먼 지역 많이 감 5번']);
+  assert.deepEqual(names(d), ['큐떱 많이 봄 오프 총 23번', '앵콜콘 두 번 감 2번', '로켓런처 올출 2번 모두', '락페 여러번 감 3번', '페스티벌 많이 감 9번', '대학축제 여러번 감 3번', '해외도 감 1번', '사녹 감 1번', '자체 이벤트 감 1번', '추첨 오프 여러번 감 4번', '게임 행사 감 1번', '시구 봄 1번', '평일 여러번 출석 9번', '먼 지역 많이 감 5번']);
 });
 
 test('1번 간 팬', () => {
@@ -32,9 +32,9 @@ test('1번 간 팬', () => {
 
 test('모두 간 팬', () => {
   const d = run(E.map(e => e.id));
-  assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.cities.length, d.keys.length, d.types.n], [114, 115, 100, 105276, 114, 32, 21, 27]);
+  assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.cities.length, d.keys.length, d.types.n], [114, 115, 100, 105276, 114, 32, 22, 27]);
   assert.deepEqual(d.fan.rows, [['만난 횟수', '114번'], ['가장 오래 못 본 기간', '41일'], ['한 달 최고 기록', '34번']]);
-  assert.deepEqual(names(d), ['쌉고인물 오프 총 114번', '앵콜콘 올출 3번 모두', '로켓런처 올출 2번 모두', '락페 올출 4번 모두', '페스티벌 올출 18번 모두', '대학축제 올출 9번 모두', '해외 올출 27번 모두', '팬싸 올출 17번 모두', '사녹 올출 4번 모두', '유일한 햄부기 사녹 행복해져라 사녹', '본방 다 봄 7번 모두', '자체 이벤트 올출 3번 모두', '낭만의 제주 제주 버스킹', '생일카페 올출 5번 모두', '팝업 올출 4번 모두', '전부 다 당첨됨 29번 모두', '게임 행사 올출 5번 모두', '시구 올출 2번 모두', '평일 진짜 많이 출석 47번', '먼 지역 진짜 많이 감 15번', '두 탕 진짜 많이 뜀 7번']);
+  assert.deepEqual(names(d), ['쌉고인물 오프 총 114번', '모든 달 출석 개근상', '앵콜콘 올출 3번 모두', '로켓런처 올출 2번 모두', '락페 올출 4번 모두', '페스티벌 올출 18번 모두', '대학축제 올출 9번 모두', '해외 올출 27번 모두', '팬싸 올출 17번 모두', '사녹 올출 4번 모두', '유일한 햄부기 사녹 행복해져라 사녹', '본방 다 봄 7번 모두', '자체 이벤트 올출 3번 모두', '낭만의 제주 제주 버스킹', '생일카페 올출 5번 모두', '팝업 올출 4번 모두', '추첨 오프 올출 29번 모두', '게임 행사 올출 5번 모두', '시구 올출 2번 모두', '평일 진짜 많이 출석 47번', '먼 지역 진짜 많이 감 15번', '두 탕 많이 뜀 7번']);
 });
 
 test('일정마다 도시를 찾는다', () => E.filter(e => e.lat).forEach(e => assert.ok(cityOf(e), e.title)));
@@ -102,7 +102,7 @@ test('어떤 조합이어도 빈 값이 나오지 않는다', () => {
     assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(d)), JSON.stringify(d));
     assert.equal(d.fan.rows.length, 3);
     assert.ok(d.fan.rows.every(r => r.every(Boolean)), JSON.stringify(d.fan));
-    assert.ok(d.keys.length >= 1 && d.keys.length <= 21);
+    assert.ok(d.keys.length >= 1 && d.keys.length <= 22);
   }
 });
 
@@ -126,4 +126,39 @@ test('기념카페만 간 달이 있으면 개근상이 아니다', () => {
   assert.notEqual(run([...rest, ...pick(['10-18'])]).fan.key, 'medal');
   assert.equal(run([...rest, ...pick(['10-15 팝업'])]).fan.key, 'medal');
   assert.equal(run([...rest, ...pick(['10-15 팝업', '10-18'])]).fan.key, 'medal');
+});
+
+test('시구 키링: 야구, 배구, 둘 다', () => {
+  const ball = (...q) => run(pick(q)).keys.filter(k => /시구/.test(k.label)).map(k => [k.img, k.label, k.crit].join()).join('|');
+  assert.equal(ball('08-16'), 'k-baseball,시구 봄,1번');
+  assert.equal(ball('12-22'), 'k-volleyball,시구 봄,1번');
+  assert.equal(ball('08-16', '12-22'), 'k-balls,시구 올출,2번 모두');
+  for (const k of ['baseball', 'volleyball', 'balls', 'medal']) assert.ok(existsSync(new URL(`../public/assets/r26/k-${k}.webp`, import.meta.url)), k);
+});
+
+test('개근상 키링은 기념카페만 간 달도 친다', () => {
+  const rest = pick(['01-01', '02-11', '03-29', '04-03', '05-12', '06-02 동아방송', '07-31', '08-08', '09-12', '11-22', '12-31']);
+  const medal = ids => run(ids).keys.some(k => k.img === 'k-medal');
+  assert.equal(medal(rest), false);
+  assert.equal(medal([...rest, ...pick(['10-18'])]), true);
+  assert.equal(medal([...rest, ...pick(['10-15 팝업'])]), true);
+});
+
+test('키링 단계는 계획서의 횟수와 같다', async () => {
+  const { KEY } = await import('../src/recap26/keyrings.js');
+  const at = k => KEY[k].steps.map(q => q[0]).join();
+  assert.deepEqual(Object.keys(KEY).map(k => `${k} ${at(k)}`), ['home 1,2', 'launcher 1', 'guitar 1,2', 'wrist 1,3,6,10,14', 'cap 1,2,4,7', 'suitcase 1,2,5,10,18', 'album 1,3,6,9,12', 'camera 1,2', 'burger 1', 'tv 1,3', 'mega 1,2', 'jeju 1', 'cake 1,2', 'bag 1,2', 'clover 1,3,5,10,15', 'pad 1,2', 'cal 1,5,10,18,30', 'bus 1,3,5,8,11', 'busFar 1,5,10,18,30', 'two 1,3,5']);
+  for (const [k, q] of Object.entries(KEY)) for (const [, , ver] of [...q.steps, ...(q.all ? [[0, '', '-a']] : [])]) assert.ok(existsSync(new URL(`../public/assets/r26/k-${k.replace('Far', '')}${ver}.webp`, import.meta.url)), k + ver);
+});
+
+test('먼 지역은 수도권 밖에 살면 기준이 높다', () => {
+  const busan = { sido: '부산', name: '해운대구', lat: 35.1631, lng: 129.1635 }, bus = (ids, h) => run(ids, h).keys.find(k => k.img.startsWith('k-bus')).label;
+  const seoul = E.filter(e => /서울/.test(e.location || '') && e.lat && !e.tags.includes('live_ok')).slice(0, 5).map(e => e.id);
+  assert.equal(bus(seoul, busan), '먼 지역 여러번 감');
+  assert.equal(bus(E.filter(e => /부산|포항|원주|대전|세종|창원|전주/.test(e.location || '') && e.type !== 'overseas').slice(0, 5).map(e => e.id)), '먼 지역 많이 감');
+});
+
+test('사실상 스태프는 55번부터', () => {
+  assert.notEqual(run(E.slice(0, 54).map(e => e.id)).fan.key, 'staff');
+  assert.equal(run(E.slice(0, 55).map(e => e.id)).fan.key, 'staff');
 });

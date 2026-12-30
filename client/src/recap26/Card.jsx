@@ -84,7 +84,7 @@ export default class Card extends Component {
       },
       navUp: lift,
       // 끌지 않고 톡 눌렀을 때만. 왼쪽 3분의 1은 이전, 나머지는 한 단계 앞으로.
-      // 긁기, 거리 맞히기, 봉지 뜯기가 끝나기 전에는 넘기지 않는다
+      // 긁기와 봉지 뜯기가 끝나기 전에는 넘기지 않는다. 거리 맞히기는 양쪽 끝만 넘어간다
       navTap: e => {
         const t = this.touch;
         this.touch = null;

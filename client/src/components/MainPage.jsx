@@ -296,9 +296,9 @@ function MainPage({ user, onLogout }) {
 
         <div className="filter-bar">
           <button type="button" onClick={() => openSheet({ filter: true })}><Filter />출석률 필터</button>
-          <span>팬싸 {filter.fansign ? '포함' : '제외'}</span>
-          <span>해외 {filter.overseas ? '포함' : '제외'}</span>
-          {shut && <span>비공개 {filter.private ? '포함' : '제외'}</span>}
+          <span className={filter.fansign ? 'on-fansign' : undefined}>팬싸 {filter.fansign ? '포함' : '제외'}</span>
+          <span className={filter.overseas ? 'on-overseas' : undefined}>해외 {filter.overseas ? '포함' : '제외'}</span>
+          {shut && <span className={filter.private ? 'on-private' : undefined}>비공개 {filter.private ? '포함' : '제외'}</span>}
         </div>
 
         {!stats && (eventsError || attendanceError) ? (

@@ -16,7 +16,7 @@ import { startShots, passShot, stopShots } from './save';
 import { evenText } from './evenText';
 import './recap26.css';
 
-// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 팬 유형은 5초, 받은 키링은 한 쪽에 걸린 개수에 따라 3초에서 6초(Keys의 dwell). 노래 고르기는 저절로 넘기지 않는다(0).
+// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 도시와 팬 유형은 5초, 받은 키링은 한 쪽에 걸린 개수에 따라 3초에서 6초(Keys의 dwell). 노래 고르기는 저절로 넘기지 않는다(0).
 // 이미지 저장은 아무것도 고르지 않으면 시간이 다 됐을 때, 저장하면 3초 뒤에 리캡을 닫는다. body: 움직임이 끝나기를 기다리는 본편 카드
 const CARDS = [
   { id: 'warp', C: Warp, stay: 7 },
@@ -24,7 +24,7 @@ const CARDS = [
   { id: 'count', C: Count, stay: 3, body: true },
   { id: 'month', C: Month, stay: 3, body: true },
   { id: 'type', C: Type, stay: 3, body: true },
-  { id: 'city', C: City, stay: 3, body: true, when: d => d.cities.length > 0 },
+  { id: 'city', C: City, stay: 5, body: true, when: d => d.cities.length > 0 },
   { id: 'distance', C: Distance, stay: 3, body: true, when: d => d.hasDistance },
   { id: 'fan', C: Fan, stay: 5, body: true },
   { id: 'gacha', C: Gacha, stay: 3, body: true },
@@ -189,7 +189,7 @@ export default function Player({ d, onClose, start = 0 }) {
       if (e.key === 'Escape') card?.esc?.() || quit();
       else if (e.target.closest?.('input')) return;
       else if (e.key === 'ArrowLeft') card?.back?.() || go(k - 1);
-      else if (e.key === 'ArrowRight' && card && !(card.lock && card.ready && !card.ready() && !card.fwd) && !card.fwd?.()) go(k + 1);
+      else if (e.key === 'ArrowRight' && card && !(card.lock && card.ready && !card.ready() && !card.fwd && !card.free) && !card.fwd?.()) go(k + 1);
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);

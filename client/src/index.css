@@ -93,6 +93,9 @@ button {
 .filter-bar button { height: 38px; border: 1px solid #e2dde1; border-radius: 10px; background: #ffffff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .ql .filter-bar button { padding: 0 12px; }
 .filter-bar > span { font-size: 11px; font-weight: 700; color: #6b6470; background: #e7e3e6; padding: 0 7px; height: 22px; display: flex; align-items: center; border-radius: 4px; white-space: nowrap; }
+.filter-bar > .on-fansign { color: #0e7490; background: #cffafe; }
+.filter-bar > .on-overseas { color: #4338ca; background: #e0e7ff; }
+.filter-bar > .on-private { color: #be185d; background: #fce7f3; }
 
 .stats { margin: 0 20px; background: #ffffff; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
 .stats-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }

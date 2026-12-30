@@ -1,5 +1,5 @@
 // 2026 리캡에 나오는 모든 숫자와 이름을 출석 기록으로 계산한다. 화면을 그리는 코드는 여기에 넣지 않는다
-import { LAB, CNT, CR } from './keyrings.js';
+import { KEY, CNT } from './keyrings.js';
 import { isPrivate } from '../components/eventTypes.js';
 
 const live = e => e.tags.includes('live_ok'); // 라이브로 봐도 출석인 일정
@@ -82,7 +82,7 @@ const KEYS = far => [
   ['cap', is('univ_festival')], ['suitcase', is('overseas')], ['album', e => e.type === 'fansign' || e.tags.includes('over_fansign')], ['camera', tagged('sanok')],
   ['burger', has(/'행복해져라' 사전녹화/)], ['tv', live], ['mega', e => e.type === 'self_planned' && !live(e)], ['jeju', has(/제주 버스킹/)], ['cake', is('anniversary')],
   ['bag', e => e.type === 'popup' || e.tags.includes('popup')], ['clover', tagged('draw')],
-  ['pad', has(/TFT|지스타|Riot/)], ['baseball', has(/시구/)], ['cal', e => weekday(e) && !live(e)], ['bus', far],
+  ['pad', has(/TFT|지스타|Riot/)], ['ball', has(/시구/)], ['cal', e => weekday(e) && !live(e)], ['bus', far],
 ];
 
 // 하루 두 탕: 온라인 본방, 며칠씩 여는 팝업과 생일카페는 빼고, 음악중심 사녹과 미니 팬미팅은 하나로 센다
@@ -94,21 +94,30 @@ function doubles(list) {
   return Object.values(day).filter(n => n > 1).length;
 }
 
-// 받은 키링. 종류마다 가장 높은 버전 하나만 준다. 오프 횟수 키링이 맨 앞이다
-export function keyrings(list, events, far) {
+// 받은 키링. 종류마다 가장 높은 버전 하나만 준다. 오프 횟수가 맨 앞, 개근상이 그다음이다
+export function keyrings(list, events, far, metro) {
   const out = [], ONE = { jeju: '제주 버스킹', burger: '행복해져라 사녹' };
   const add = (k, n, all) => {
-    const [, many, whole, lots] = CR[k] || [];
-    // 0 한 번 이상, 1 많이, 2 전부, 3 진짜 많이
-    const t = whole && n >= all ? 2 : lots && n >= lots ? 3 : many && n >= many ? 1 : 0;
-    out.push({ img: 'k-' + k + ['', '-g', '-a', '-p'][t], label: LAB[k][t], tone: t, crit: ONE[k] || n + (t === 2 ? '번 모두' : '번'), wide: k === 'home' });
+    const q = KEY[k === 'bus' && !metro ? 'busFar' : k], whole = q.all && n >= all;
+    const [, label, ver, tone] = whole ? [0, q.all, '-a', 2] : q.steps.findLast(s => n >= s[0]);
+    out.push({ img: 'k-' + k + ver, label, tone, crit: ONE[k] || n + (whole ? '번 모두' : '번'), wide: k === 'home' });
+  };
+  // 시구: 야구만 가면 야구공, 배구만 가면 배구공, 둘 다 가면 작은 공 두 개
+  const ball = got => {
+    const volley = got.filter(has(/GS칼텍스/)).length;
+    if (volley && volley < got.length) out.push({ img: 'k-balls', label: '시구 올출', tone: 2, crit: got.length + '번 모두', wide: false });
+    else out.push({ img: volley ? 'k-volleyball' : 'k-baseball', label: '시구 봄', tone: 0, crit: got.length + '번', wide: false });
   };
   for (const [k, pick] of KEYS(far)) {
-    const n = list.filter(pick).length;
-    if (n) add(k, n, events.filter(pick).length);
+    const got = list.filter(pick), n = got.length;
+    if (n && k === 'ball') ball(got);
+    else if (n) add(k, n, events.filter(pick).length);
   }
   const two = doubles(list);
   if (two) add('two', two);
+  // 개근상 키링은 팬 유형과 달리 기념카페만 간 달도 출석으로 친다
+  const months = uniq(list.map(month));
+  if (uniq(events.map(month)).every(m => months.includes(m))) out.unshift({ img: 'k-medal', label: '모든 달 출석', tone: 2, crit: '개근상', wide: false });
   const c = CNT.findLast(q => list.length >= q[1]);
   if (c) out.unshift({ img: 'k-' + c[0], label: c[2], tone: c[3], crit: '오프 총 ' + list.length + '번', wide: false });
   return out;
@@ -120,7 +129,7 @@ const SHOW = ['concert', 'showcase', 'festival', 'univ_festival', 'self_planned'
 export function fanType(list, events, home, far, title) {
   const n = list.length, rate = (a, b) => (b ? a / b : 0), pct = a => Math.max(1, Math.round(a / n * 100)) + '%';
   const [bm, bn] = most(list, month), from = home.none ? SEOUL : home;
-  if (n >= 40) {
+  if (n >= 55) {
     const d = uniq(list.map(dayNo)), gap = Math.max(...d.slice(1).map((v, i) => v - d[i]));
     return { key: 'staff', rows: [['만난 횟수', n + '번'], ['가장 오래 못 본 기간', gap + '일'], ['한 달 최고 기록', bn + '번']] };
   }
@@ -187,6 +196,6 @@ export function buildRecap(rows, ids, home) {
     // 다닌 거리는 출발지와 장소가 모두 있어야 나온다
     hasDistance: !home.none && cities.length > 0,
     fan: fanType(list, events, home, far, title),
-    keys: keyrings(list, events, far),
+    keys: keyrings(list, events, far, area === '수도권'),
   };
 }
