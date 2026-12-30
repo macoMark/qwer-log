@@ -8,7 +8,7 @@ import rows from 'virtual:events26';
 
 const q = new URLSearchParams(location.search), c = q.get('case') || 'L23';
 const find = s => { const [d, t = ''] = s.split(' '); return rows.find(e => e.date.endsWith(d) && e.title.includes(t)).id; };
-const L23 = ['03-20', '03-21', '04-05', '04-19', '04-25', '04-27', '05-02 사전', '05-06', '05-15', '05-17 연세', '05-21 경성', '05-23 PEAK', '06-06 Weverse', '07-31', '08-08', '08-14', '09-12', '09-13', '09-19', '10-17', '11-20', '11-22', '12-22'];
+const L23 = ['03-20', '03-21', '04-05', '04-19', '04-25', '04-27', '05-02 사전', '05-06', '05-15', '05-17 연세', '05-21 경성', '05-23 PEAK', '06-06 위버스콘', '07-31', '08-08', '08-14', '09-12', '09-13', '09-19', '10-17', '11-20', '11-22', '12-22'];
 const ids = c === 'Many' ? rows.map(e => e.id) : c === 'Few' ? [find('09-12')] : c === 'L23' ? L23.map(find) : c.split(',').map(Number);
 const d = buildRecap(rows, ids, { sido: '서울', name: '서초구', lat: 37.483574, lng: 127.032661 });
 const plan = startShots(d);
