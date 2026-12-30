@@ -46,7 +46,7 @@ const CITY=[
 // 비스듬히 비치는 비닐 광택. 저장할 때 스티커를 하나씩 그림으로 바꿀 수 있게 스티커마다 넣는다
 const gloss = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".42"></stop><stop offset=".38" stop-color="#ffffff" stop-opacity=".04"></stop><stop offset=".5" stop-color="#ffffff" stop-opacity=".2"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".1"></stop></linearGradient></defs>`;
 
-// 손으로 아무렇게나 붙인 것처럼 흩어 놓는다. 크기와 각도가 제각각이고 서로 겹치지만, 도시 이름은 가리지 않는다.
+// 손으로 아무렇게나 붙인 것처럼 흩어 놓는다. 줄은 맞추지 않고 크기와 각도가 제각각이지만, 서로 되도록 가리지 않는다. 도시 이름은 절대 가리지 않는다.
 // 같은 도시 목록이면 언제나 같은 모양이라 화면과 저장 이미지가 똑같다
 const dice = seed => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -67,13 +67,14 @@ const model = ([city, w, h, shape, , art]) => {
   }
   const [fx, fy, fr] = FACE[city] || [];
   if (fr) for (const u of [-1, 0, 1]) for (const v of [-0.7, 0, 0.7]) name.push([fx + u * fr - w / 2, fy + v * fr - h / 2]);
-  for (const u of [-0.36, -0.12, 0.12, 0.36]) for (const v of [-0.34, 0, 0.34]) body.push([u * w, v * h]);
-  return { w, h, name, body, e: /^M3 [\d.]+a/.test(shape) ? 2 : /^M\d+ 3h/.test(shape) ? 4 : 3 };
+  const e = /^M3 [\d.]+a/.test(shape) ? 2 : /^M\d+ 3h/.test(shape) ? 4 : 3;
+  for (let u = -3; u <= 3; u++) for (let v = -3; v <= 3; v++) if (Math.abs(u / 3.3) ** e + Math.abs(v / 3.3) ** e < 1) body.push([u / 6.4 * w, v / 6.4 * h]);
+  return { w, h, name, body, e };
 };
 
 const scatter = (list, aw, ah, again = 0) => {
   const n = list.length, rnd = dice(list.reduce((t, c) => Math.imul(t, 31) + c + 1, n + again * 977)), ms = list.map(c => model(CITY[c]));
-  const area = ms.reduce((t, m) => t + m.w * m.h, 0), fill = n < 8 ? mix(0.85, 1.38, (n - 2) / 6) : mix(1.38, 1.34, (n - 8) / 24);
+  const area = ms.reduce((t, m) => t + m.w * m.h, 0), fill = n < 8 ? mix(0.62, 0.84, (n - 2) / 6) : mix(0.84, 0.88, (n - 8) / 24);
   const s = Math.min(1.6, Math.sqrt(fill * aw * ah / area));
   // 붙는 순서도 섞는다. 뒤에 붙은 것이 위에 올라온다
   const order = [...list.keys()];
@@ -115,7 +116,7 @@ const scatter = (list, aw, ah, again = 0) => {
     if (dx * dx + dy * dy > (lo.far + up.far) ** 2) return 0;
     const line = 9 * s; // 나란히 줄이 맞는 것도 피한다
     const lost = hides(up, lo, lo.name);
-    return (lost && 5 + lost * 90) + Math.max(0, hides(up, lo, lo.body) - 0.1) * mix(40, 24, (n - 8) / 16) + Math.max(0, 1 - Math.abs(dx) / line) * 2 + Math.max(0, 1 - Math.abs(dy) / line) * 2.5;
+    return (lost && 5 + lost * 90) + hides(up, lo, lo.body) * 60 + Math.max(0, 1 - Math.abs(dx) / line) * 0.8 + Math.max(0, 1 - Math.abs(dy) / line) * 2.5;
   };
   const edge = q => (Math.max(0, q.hx - q.x - 8) + Math.max(0, q.x + q.hx - aw - 8) + Math.max(0, q.hy - q.y) + Math.max(0, q.y + q.hy - ah)) * 8; // 캐리어 밖으로 나가지 않게 한다
   // 비어 있는 자리. 스티커가 적을 때는 한쪽에 몰려 있어도 둔다
@@ -148,11 +149,11 @@ const scatter = (list, aw, ah, again = 0) => {
       side = tilt;
     } else all[i] = old;
   }
-  // 그래도 이름이 가려진 것이 있으면 가린 것과 가려진 것을 가장 나은 자리로 옮기고, 자리가 없으면 조금 줄인다
+  // 그래도 이름이 가려졌거나 많이 겹친 것이 있으면 가린 것과 가려진 것을 가장 나은 자리로 옮기고, 자리가 없으면 조금 줄인다
   for (let round = 0; round < 24; round++) {
     const stuck = new Set();
     all.forEach((lo, i) => {
-      for (let j = i + 1; j < n; j++) if (hides(all[j], lo, lo.name)) stuck.add(i).add(j);
+      for (let j = i + 1; j < n; j++) if (hides(all[j], lo, lo.name) || (round < 16 && hides(all[j], lo, lo.body) > 0.03)) stuck.add(i).add(j);
     });
     if (!stuck.size) return all;
     for (const i of stuck) {
