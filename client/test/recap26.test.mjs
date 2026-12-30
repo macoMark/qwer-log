@@ -12,7 +12,7 @@ const pick = list => list.map(q => {
   assert.equal(m.length, 1, q);
   return m[0].id;
 });
-const L23 = pick(['03-20', '03-21', '04-05', '04-19', '04-25', '04-27', '05-02 사전', '05-06', '05-15', '05-17 연세', '05-21 경성', '05-23 PEAK', '06-06 Weverse', '07-31', '08-08', '08-14', '09-12', '09-13', '09-19', '10-17', '11-20', '11-22', '12-22']);
+const L23 = pick(['03-20', '03-21', '04-05', '04-19', '04-25', '04-27', '05-02 사전', '05-06', '05-15', '05-17 연세', '05-21 경성', '05-23 PEAK', '06-06 위버스콘', '07-31', '08-08', '08-14', '09-12', '09-13', '09-19', '10-17', '11-20', '11-22', '12-22']);
 const run = (ids, home = HOME) => buildRecap(E, ids, home);
 const names = d => d.keys.map(k => `${k.label} ${k.crit}`);
 
@@ -124,6 +124,6 @@ test('영상 목록의 일정이 모두 있다', async () => {
 test('기념카페만 간 달이 있으면 개근상이 아니다', () => {
   const rest = pick(['01-01', '02-11', '03-29', '04-03', '05-12', '06-02 동아방송', '07-31', '08-08', '09-12', '11-22', '12-31']);
   assert.notEqual(run([...rest, ...pick(['10-18'])]).fan.key, 'medal');
-  assert.equal(run([...rest, ...pick(['10-15 POP-UP'])]).fan.key, 'medal');
-  assert.equal(run([...rest, ...pick(['10-15 POP-UP', '10-18'])]).fan.key, 'medal');
+  assert.equal(run([...rest, ...pick(['10-15 팝업'])]).fan.key, 'medal');
+  assert.equal(run([...rest, ...pick(['10-15 팝업', '10-18'])]).fan.key, 'medal');
 });

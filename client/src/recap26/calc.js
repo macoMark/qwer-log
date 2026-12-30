@@ -78,11 +78,11 @@ export function streak(events, on) {
 
 // 종류마다 [이름, 일정 고르기]
 const KEYS = far => [
-  ['home', has(/ENCORE in Seoul/)], ['launcher', has(/2ND WORLD TOUR 'ROCKATION' in Seoul/)], ['guitar', tagged('rockfest')], ['wrist', is('festival')],
+  ['home', has(/ENCORE in 서울/)], ['launcher', has(/2ND WORLD TOUR 'ROCKATION' in 서울/)], ['guitar', tagged('rockfest')], ['wrist', is('festival')],
   ['cap', is('univ_festival')], ['suitcase', is('overseas')], ['album', e => e.type === 'fansign' || e.tags.includes('over_fansign')], ['camera', tagged('sanok')],
   ['burger', has(/'행복해져라' 사전녹화/)], ['tv', live], ['mega', e => e.type === 'self_planned' && !live(e)], ['jeju', has(/제주 버스킹/)], ['cake', is('anniversary')],
   ['bag', e => e.type === 'popup' || e.tags.includes('popup')], ['clover', tagged('draw')],
-  ['pad', has(/TFT|GSTAR|Riot/)], ['baseball', has(/시구/)], ['cal', e => weekday(e) && !live(e)], ['bus', far],
+  ['pad', has(/TFT|지스타|Riot/)], ['baseball', has(/시구/)], ['cal', e => weekday(e) && !live(e)], ['bus', far],
 ];
 
 // 하루 두 탕: 온라인 본방, 며칠씩 여는 팝업과 생일카페는 빼고, 음악중심 사녹과 미니 팬미팅은 하나로 센다
