@@ -1,5 +1,5 @@
 // 2026 QWER 일정 (출처: DC인사이드 QWER 마이너갤러리 월별 스케줄 이미지)
-// 형식은 qwer_schedule.js(2025)와 동일. runtime은 타임테이블과 직캠 길이로 확인한 값(5분 단위), 못 찾은 것은 2025 같은 유형 기준 추정치.
+// 형식은 qwer_schedule.js(2025)와 동일. runtime은 타임테이블과 직캠 길이로 확인한 값(5분 단위), 못 찾은 것은 2025 같은 유형 기준 추정치. 락케이션은 최소 140분.
 // `note`가 있는 항목은 type/tags를 추정한 것이라 업로드 전에 확인 필요.
 
 const R = (city, n) => ({ title: `1ST WORLD TOUR 'ROCKATION' in ${city}${n ? ` ${n}일차` : ''}` });
@@ -9,22 +9,22 @@ const OVER_CON = ['overseas', 'over_con', 'over_rockation'];
 const events = [
     // ── 1월 ──
     { date: '2026-01-01', title: '2025 서울콘 WORLD K-POP FESTIVAL & COUNTDOWN', location: 'DDP 아트홀 1관 (서울)', lat: 37.567069, lng: 127.009899, type: 'festival', event_code: '2026-seoulcon', tags: ['festival'], runtime: 40, note: '무대가 1/1 02:25~03:05. 2025 데이터의 2025-wkf(12-31)와 같은 공연' },
-    { date: '2026-01-03', ...R('마카오'), location: 'The Londoner Arena (마카오)', lat: 22.145812, lng: 113.565336, type: 'overseas', event_code: '2026-rockation-macau', tags: [...OVER_CON], runtime: 120 },
-    { date: '2026-01-17', ...R('쿠알라룸푸르'), location: 'Zepp Kuala Lumpur (쿠알라룸푸르)', lat: 3.139441, lng: 101.709128, type: 'overseas', event_code: '2026-rockation-kualalumpur', tags: [...OVER_CON], runtime: 120 },
+    { date: '2026-01-03', ...R('마카오'), location: 'The Londoner Arena (마카오)', lat: 22.145812, lng: 113.565336, type: 'overseas', event_code: '2026-rockation-macau', tags: [...OVER_CON], runtime: 140 },
+    { date: '2026-01-17', ...R('쿠알라룸푸르'), location: 'Zepp Kuala Lumpur (쿠알라룸푸르)', lat: 3.139441, lng: 101.709128, type: 'overseas', event_code: '2026-rockation-kualalumpur', tags: [...OVER_CON], runtime: 140 },
     { date: '2026-01-23', title: 'SBS 라디오 배성재의 텐 (쵸단, 히나)', location: 'SBS 목동 사옥 (서울 양천)', lat: 37.528911, lng: 126.873831, type: 'broadcast', event_code: '2026-broad-baeten-1', tags: ['broadcast', 'chodan', 'hina', 'live_ok'], runtime: 60, note: '장소와 시간은 추정' },
     { date: '2026-01-30', title: '히나 생일 기념 카페 방문', type: 'anniversary', event_code: '2026-birthday-hina', tags: ['anniversary', 'hina'], runtime: 0 },
     { date: '2026-02-01', title: 'QWER 다!판다 플리마켓', type: 'self_planned', event_code: '2026-self-fleamarket', tags: ['self_planned', 'draw'], runtime: 20, note: '장소 비공개. 1인당 약 20분 입장' },
 
     // ── 2월 ──
-    { date: '2026-02-08', ...R('홍콩'), location: 'AsiaWorld-Expo Runway 11 (홍콩)', lat: 22.321251, lng: 113.942968, type: 'overseas', event_code: '2026-rockation-hongkong', tags: [...OVER_CON], runtime: 120 },
+    { date: '2026-02-08', ...R('홍콩'), location: 'AsiaWorld-Expo Runway 11 (홍콩)', lat: 22.321251, lng: 113.942968, type: 'overseas', event_code: '2026-rockation-hongkong', tags: [...OVER_CON], runtime: 140 },
     { date: '2026-02-11', title: '2026 디 어워즈', location: '고려대학교 화정체육관 (서울)', lat: 37.592539, lng: 127.024901, type: 'awards', event_code: '2026-dawards', tags: ['awards', 'draw'], runtime: 10 },
     { date: '2026-02-14', ...R('타이베이', 1), location: '타이베이 국제회의센터 TICC (타이베이)', lat: 25.033583, lng: 121.56077, type: 'overseas', event_code: '2026-rockation-taipei-1', tags: [...OVER_CON, 'taipei'], runtime: 140 },
-    { date: '2026-02-15', ...R('타이베이', 2), location: '타이베이 국제회의센터 TICC (타이베이)', lat: 25.033583, lng: 121.56077, type: 'overseas', event_code: '2026-rockation-taipei-2', tags: [...OVER_CON, 'taipei'], runtime: 135 },
-    { date: '2026-02-19', ...R('후쿠오카'), location: 'Zepp Fukuoka (후쿠오카)', lat: 33.593393, lng: 130.363198, type: 'overseas', event_code: '2026-rockation-fukuoka', tags: [...OVER_CON, 'japan'], runtime: 120 },
-    { date: '2026-02-20', ...R('오사카'), location: 'Zepp Osaka Bayside (오사카)', lat: 34.662123, lng: 135.432257, type: 'overseas', event_code: '2026-rockation-osaka', tags: [...OVER_CON, 'japan'], runtime: 120 },
-    { date: '2026-02-22', ...R('도쿄'), location: 'Zepp DiverCity (도쿄)', lat: 35.624813, lng: 139.77441, type: 'overseas', event_code: '2026-rockation-tokyo', tags: [...OVER_CON, 'japan'], runtime: 120 },
+    { date: '2026-02-15', ...R('타이베이', 2), location: '타이베이 국제회의센터 TICC (타이베이)', lat: 25.033583, lng: 121.56077, type: 'overseas', event_code: '2026-rockation-taipei-2', tags: [...OVER_CON, 'taipei'], runtime: 140 },
+    { date: '2026-02-19', ...R('후쿠오카'), location: 'Zepp Fukuoka (후쿠오카)', lat: 33.593393, lng: 130.363198, type: 'overseas', event_code: '2026-rockation-fukuoka', tags: [...OVER_CON, 'japan'], runtime: 140 },
+    { date: '2026-02-20', ...R('오사카'), location: 'Zepp Osaka Bayside (오사카)', lat: 34.662123, lng: 135.432257, type: 'overseas', event_code: '2026-rockation-osaka', tags: [...OVER_CON, 'japan'], runtime: 140 },
+    { date: '2026-02-22', ...R('도쿄'), location: 'Zepp DiverCity (도쿄)', lat: 35.624813, lng: 139.77441, type: 'overseas', event_code: '2026-rockation-tokyo', tags: [...OVER_CON, 'japan'], runtime: 140 },
     { date: '2026-02-26', title: "엠카운트다운 '행복해져라' 사전녹화", location: 'CJ ENM 센터 (서울 상암)', lat: 37.578396, lng: 126.891522, type: 'broadcast', event_code: '2026-broad-mcount-1', tags: ['broadcast', 'draw', 'sanok'], runtime: 60 },
-    { date: '2026-02-28', ...R('싱가포르'), location: 'The Theatre at Mediacorp (싱가포르)', lat: 1.294933, lng: 103.793172, type: 'overseas', event_code: '2026-rockation-singapore', tags: [...OVER_CON], runtime: 120 },
+    { date: '2026-02-28', ...R('싱가포르'), location: 'The Theatre at Mediacorp (싱가포르)', lat: 1.294933, lng: 103.793172, type: 'overseas', event_code: '2026-rockation-singapore', tags: [...OVER_CON], runtime: 140 },
 
     // ── 3월 ──
     { date: '2026-03-20', title: "1ST WORLD TOUR 'ROCKATION' ENCORE in 서울 1일차", location: '티켓링크 라이브 아레나 (서울 올림픽공원)', lat: 37.519224, lng: 127.12747, type: 'concert', event_code: '2026-rockation-encore-1', tags: ['concert', 'rockation'], runtime: 150 },
@@ -117,18 +117,18 @@ const events = [
     // ── 10월 ──
     { date: '2026-10-10', ...R2('타이베이', 1), location: 'NTSU Arena 린커우체육관 (타오위안)', lat: 25.035948, lng: 121.384691, type: 'overseas', event_code: '2026-rockation2-taipei-1', tags: [...OVER_CON, 'taipei'], runtime: 155 },
     { date: '2026-10-11', ...R2('타이베이', 2), location: 'NTSU Arena 린커우체육관 (타오위안)', lat: 25.035948, lng: 121.384691, type: 'overseas', event_code: '2026-rockation2-taipei-2', tags: [...OVER_CON, 'taipei'], runtime: 160 },
-    { date: '2026-10-13', ...R2('후쿠오카'), location: 'UNITEDLAB (후쿠오카)', lat: 33.590322, lng: 130.399839, type: 'overseas', event_code: '2026-rockation2-fukuoka', tags: [...OVER_CON, 'japan'], runtime: 120 },
-    { date: '2026-10-15', ...R2('오사카'), location: 'GORILLA HALL OSAKA (오사카)', lat: 34.662123, lng: 135.432257, type: 'overseas', event_code: '2026-rockation2-osaka', tags: [...OVER_CON, 'japan'], runtime: 120 },
+    { date: '2026-10-13', ...R2('후쿠오카'), location: 'UNITEDLAB (후쿠오카)', lat: 33.590322, lng: 130.399839, type: 'overseas', event_code: '2026-rockation2-fukuoka', tags: [...OVER_CON, 'japan'], runtime: 140 },
+    { date: '2026-10-15', ...R2('오사카'), location: 'GORILLA HALL OSAKA (오사카)', lat: 34.662123, lng: 135.432257, type: 'overseas', event_code: '2026-rockation2-osaka', tags: [...OVER_CON, 'japan'], runtime: 140 },
     { date: '2026-10-15', title: "QWER 데뷔 3주년 팝업스토어 'THE STARSIGN'", location: '타임스퀘어 뉴웨이브 (서울 영등포)', lat: 37.517209, lng: 126.904037, type: 'popup', event_code: '2026-popup-starsign', tags: ['popup'], runtime: 0, note: '운영은 10/15~10/21. 첫날 날짜로 저장. 정해진 시간 없음' },
-    { date: '2026-10-17', ...R2('도쿄'), location: 'Spotify O-EAST (도쿄)', lat: 35.658647, lng: 139.695517, type: 'overseas', event_code: '2026-rockation2-tokyo', tags: [...OVER_CON, 'japan'], runtime: 105 },
+    { date: '2026-10-17', ...R2('도쿄'), location: 'Spotify O-EAST (도쿄)', lat: 35.658647, lng: 139.695517, type: 'overseas', event_code: '2026-rockation2-tokyo', tags: [...OVER_CON, 'japan'], runtime: 140 },
     { date: '2026-10-18', title: 'QWER 데뷔 3주년 기념 카페 방문', type: 'anniversary', event_code: '2026-3rdanniversary', tags: ['anniversary'], runtime: 0 },
     { date: '2026-10-24', title: 'K-LIVE FESTIVAL BAND:AGE', location: '주베트남 한국대사관 인근 야외무대 (하노이)', lat: 21.066875, lng: 105.796872, type: 'overseas', event_code: '2026-bandage', tags: ['overseas', 'over_fest'], runtime: 50 },
 
     // ── 11월 ──
     { date: '2026-11-01', title: '쵸단 생일 기념 카페 방문', type: 'anniversary', event_code: '2026-birthday-chodan', tags: ['anniversary', 'chodan'], runtime: 0 },
     { date: '2026-11-02', title: 'MBC 라디오 오늘 아침 윤상입니다 초대석', location: 'MBC 상암 신사옥 (서울 상암)', lat: 37.580569, lng: 126.892233, type: 'broadcast', event_code: '2026-broad-yoonsang', tags: ['broadcast', 'live_ok'], runtime: 60, note: '장소와 시간은 추정' },
-    { date: '2026-11-07', ...R2('쿠알라룸푸르'), location: 'Mega Star Arena (쿠알라룸푸르)', lat: 3.144409, lng: 101.711329, type: 'overseas', event_code: '2026-rockation2-kualalumpur', tags: [...OVER_CON], runtime: 120 },
-    { date: '2026-11-14', ...R2('방콕'), location: 'MCC Hall 더몰 응암웡완 (방콕)', lat: 13.856436, lng: 100.541905, type: 'overseas', event_code: '2026-rockation2-bangkok', tags: [...OVER_CON], runtime: 135 },
+    { date: '2026-11-07', ...R2('쿠알라룸푸르'), location: 'Mega Star Arena (쿠알라룸푸르)', lat: 3.144409, lng: 101.711329, type: 'overseas', event_code: '2026-rockation2-kualalumpur', tags: [...OVER_CON], runtime: 140 },
+    { date: '2026-11-14', ...R2('방콕'), location: 'MCC Hall 더몰 응암웡완 (방콕)', lat: 13.856436, lng: 100.541905, type: 'overseas', event_code: '2026-rockation2-bangkok', tags: [...OVER_CON], runtime: 140 },
     { date: '2026-11-18', title: '이마트24 QWER at 디저트랩', location: '이마트24 디저트랩 서울숲점 (서울)', lat: 37.543592, lng: 127.04474, type: 'sponsor', event_code: '2026-emart24', tags: ['sponsor', 'draw'], runtime: 30 },
     { date: '2026-11-20', title: '크랙 x 지스타 QWER 미니콘서트', location: '벡스코 제2전시장 (부산)', lat: 35.171571, lng: 129.136097, type: 'sponsor', event_code: '2026-gstar-crack', tags: ['sponsor', 'draw'], runtime: 45 },
     { date: '2026-11-21', title: 'TFT x 지스타 QWER TFT 플레이', location: '벡스코 구글플레이 부스 (부산)', lat: 35.171571, lng: 129.136097, type: 'sponsor', event_code: '2026-gstar-tft', tags: ['sponsor'], runtime: 55 },
