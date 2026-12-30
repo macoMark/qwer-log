@@ -43,10 +43,12 @@ function LoginPage({ onLogin }) {
         onLogin((await res.json()).user)
         return
       }
-      if (res.status === 401 && (await res.json()).wrongPassword) misses.current[id] = (misses.current[id] || 0) + 1
-      if (res.status >= 500) setError('잠시 후 다시 시도해주세요.')
+      const wrong = res.status === 401 && (await res.json()).wrongPassword
+      if (wrong) misses.current[id] = (misses.current[id] || 0) + 1
+      if (res.status !== 401) setError('잠시 후 다시 시도해주세요.')
+      else if (!wrong) setError('존재하지 않는 아이디입니다.')
       else if (misses.current[id] >= 4) setError(<>회원가입을 새로 하시는게 나은데... 정 비밀번호를 찾아야겠다면 <a href={ASK} target="_blank" rel="noopener noreferrer">[오픈채팅방으로 문의]</a>해 주세요</>)
-      else setError('일치하는 회원 정보가 없습니다.')
+      else setError('비밀번호가 틀렸습니다.')
     } catch {
       setError('잠시 후 다시 시도해주세요.')
     }

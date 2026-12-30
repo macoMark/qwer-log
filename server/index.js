@@ -63,9 +63,12 @@ app.post('/api/auth/login', (req, res) => {
             // For this requirement "Login session maintenance", we will send back user ID and handle it on client (localStorage).
             res.json({ message: 'Login successful', user: row });
         } else {
-            // 아이디는 있는데 비밀번호만 틀렸는지 알려준다. 화면이 틀린 횟수를 셀 때 쓴다
+            // 없는 아이디인지, 아이디는 있는데 비밀번호만 틀렸는지 알려준다
             db.get("SELECT id FROM users WHERE username = ?", [username], (err, found) => {
-                res.status(401).json({ error: 'Invalid credentials', wrongPassword: !err && !!found });
+                if (err) {
+                    return res.status(500).json({ error: err.message });
+                }
+                res.status(401).json({ error: 'Invalid credentials', wrongPassword: !!found });
             });
         }
     });
