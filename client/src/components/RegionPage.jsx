@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SIDO, loadHome, saveHome } from '../recap26/home'
 import { useBack } from '../useBack'
@@ -11,7 +11,7 @@ const initial = user => {
   return { s, g: home && !home.none ? SIDO[s][1].findIndex(x => x[0] === home.name) : -1, none: !!home?.none }
 }
 
-// 2026 리캡을 처음 열 때 사는 곳을 고른다. 한 번 고르면 다시 묻지 않는다
+// 2026 리캡을 열 때마다 사는 곳을 확인한다. 전에 고른 곳이 있으면 미리 선택해 둔다
 function RegionPage({ user }) {
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -19,6 +19,14 @@ function RegionPage({ user }) {
   const [{ s, g, none }, set] = useState(() => initial(user))
   const list = useRef(null)
   const ok = none || g >= 0
+
+  // 전에 고른 곳이 목록 아래쪽에 있어도 바로 보이게 한다
+  useLayoutEffect(() => {
+    for (const el of list.current.parentElement.querySelectorAll('[aria-selected="true"]')) {
+      const box = el.parentElement
+      box.scrollTop = el.offsetTop - (box.clientHeight - el.offsetHeight) / 2
+    }
+  }, [])
 
   const start = () => {
     saveHome(user, none ? { none } : { sido: SIDO[s][0], name: SIDO[s][1][g][0] })

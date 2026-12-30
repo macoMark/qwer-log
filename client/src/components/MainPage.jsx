@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAttendance, useEvents } from '../attendance'
-import { loadHome } from '../recap26/home'
 import { local, session } from '../store'
 import { videosOf } from '../videos'
 import { isPrivate, typeOf } from './eventTypes'
@@ -263,7 +262,7 @@ function MainPage({ user, onLogout }) {
     closeSheet()
   }
 
-  const openRecap = () => navigate(year === 2026 && !loadHome(user) ? '/region' : `/recap/${year}`, { state: { inApp: true } })
+  const openRecap = () => navigate(year === 2026 ? '/region' : `/recap/${year}`, { state: { inApp: true } })
 
   const sheetEvent = state?.event && attended ? events?.find(e => e.id === state.event) : null
   const sheetOpen = !!(state?.filter || sheetEvent)
