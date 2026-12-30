@@ -10,7 +10,7 @@ const five = (a, b, c, d) => [[a, '여러번', ''], [b, '많이', '-g'], [c, '�
 const FAR = { first: '먼 지역도 감', all: null };
 export const KEY = {
   home: kind('앵콜콘', [[2, '두 번', '-g']]),
-  launcher: kind('로켓런처'),
+  launcher: kind('로켓런치'),
   guitar: kind('락페', twice),
   wrist: kind('페스티벌', five(3, 6, 10, 14)),
   cap: kind('대학축제', [[2, '여러번', ''], [4, '많이', '-g'], [7, '꽤 많이', '-p']]),
