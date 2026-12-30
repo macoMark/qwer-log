@@ -7,6 +7,8 @@ const login = (username, password) => fetch('/api/auth/login', {
   body: JSON.stringify({ username, password }),
 })
 
+const ASK = 'https://open.kakao.com/o/s3ujgxci' // 큐떱로그 문의방
+
 function LoginPage({ onLogin }) {
   const newId = useLocation().state?.id || '' // 방금 가입한 아이디
   const [username, setUsername] = useState(newId)
@@ -14,6 +16,7 @@ function LoginPage({ onLogin }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pw = useRef(null)
+  const misses = useRef({}) // 아이디마다 비밀번호를 틀린 횟수
 
   useEffect(() => { if (newId) pw.current.focus() }, [newId])
 
@@ -29,14 +32,21 @@ function LoginPage({ onLogin }) {
     setError('')
     setBusy(true)
     try {
-      let res = await login(username, password)
+      let id = username
+      let res = await login(id, password)
       // 휴대폰 자동 완성이 아이디 뒤에 빈칸을 붙이기도 한다
-      if (res.status === 401 && username !== username.trim()) res = await login(username.trim(), password)
+      if (res.status === 401 && id !== id.trim()) {
+        id = id.trim()
+        res = await login(id, password)
+      }
       if (res.ok) {
         onLogin((await res.json()).user)
         return
       }
-      setError(res.status < 500 ? '일치하는 회원 정보가 없습니다.' : '잠시 후 다시 시도해주세요.')
+      if (res.status === 401 && (await res.json()).wrongPassword) misses.current[id] = (misses.current[id] || 0) + 1
+      if (res.status >= 500) setError('잠시 후 다시 시도해주세요.')
+      else if (misses.current[id] >= 4) setError(<>회원가입을 새로 하시는게 나은데... 정 비밀번호를 찾아야겠다면 <a href={ASK} target="_blank" rel="noopener noreferrer">[오픈채팅방으로 문의]</a>해 주세요</>)
+      else setError('일치하는 회원 정보가 없습니다.')
     } catch {
       setError('잠시 후 다시 시도해주세요.')
     }

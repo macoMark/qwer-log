@@ -218,6 +218,7 @@ button {
 .login > img { width: 200px; height: auto; margin: 0 auto 32px; }
 .login .in + .in { margin-top: 8px; }
 .login .card .error { margin-top: 12px; }
+.ql .error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .login .wide { margin-top: 14px; }
 .join { margin-top: 16px; padding: 16px 16px 16px 20px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
 .join span { font-size: 15px; font-weight: 700; }
