@@ -124,7 +124,8 @@ export function fanType(list, events, home, far, title) {
     const d = uniq(list.map(dayNo)), gap = Math.max(...d.slice(1).map((v, i) => v - d[i]));
     return { key: 'staff', rows: [['만난 횟수', n + '번'], ['가장 오래 못 본 기간', gap + '일'], ['한 달 최고 기록', bn + '번']] };
   }
-  const need = uniq(events.filter(e => !['overseas', 'fansign'].includes(e.type) && !live(e)).map(month)), got = uniq(list.map(month));
+  // 개근: 기념카페(생일, 데뷔)만 간 달은 개근으로 치지 않는다
+  const need = uniq(events.filter(e => !['overseas', 'fansign', 'anniversary'].includes(e.type) && !live(e)).map(month)), got = uniq(list.filter(e => e.type !== 'anniversary').map(month));
   if (need.every(m => got.includes(m))) {
     return { key: 'medal', rows: [['개근한 달', need.length + '개월'], ['한 달 평균', (n / need.length).toFixed(1).replace('.0', '') + '번'], ['제일 많이 만난 달', bm + '월']] };
   }

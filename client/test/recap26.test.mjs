@@ -89,7 +89,7 @@ test('팬 유형은 위에서부터 하나', () => {
   assert.equal(by(e => e.type === 'fansign').key, 'sign');
   assert.equal(by(e => e.type === 'univ_festival').key, 'univ');
   const first = new Map();
-  E.filter(e => !['overseas', 'fansign'].includes(e.type) && !e.tags.includes('live_ok')).forEach(e => first.has(e.date.slice(5, 7)) || first.set(e.date.slice(5, 7), e.id));
+  E.filter(e => !['overseas', 'fansign', 'anniversary'].includes(e.type) && !e.tags.includes('live_ok')).forEach(e => first.has(e.date.slice(5, 7)) || first.set(e.date.slice(5, 7), e.id));
   assert.equal(run([...first.values()]).fan.key, 'medal');
 });
 
@@ -119,4 +119,11 @@ test('영상 목록의 일정이 모두 있다', async () => {
   assert.equal(all.length, 99);
   assert.ok(all.every(([, v]) => v.every(q => /^[\w-]{11}(&t=\d+s)?$/.test(q.id)) && new Set(v.map(q => q.name)).size === v.length && new Set(v.map(q => q.id)).size === v.length));
   assert.deepEqual(videosOf(E.find(e => e.title.includes('컬투쇼'))).map(q => q.name), ['공식 영상', '직캠 영상 1', '직캠 영상 2', '직캠 영상 3']);
+});
+
+test('기념카페만 간 달이 있으면 개근상이 아니다', () => {
+  const rest = pick(['01-01', '02-11', '03-29', '04-03', '05-12', '06-02 동아방송', '07-31', '08-08', '09-12', '11-22', '12-31']);
+  assert.notEqual(run([...rest, ...pick(['10-18'])]).fan.key, 'medal');
+  assert.equal(run([...rest, ...pick(['10-15 POP-UP'])]).fan.key, 'medal');
+  assert.equal(run([...rest, ...pick(['10-15 POP-UP', '10-18'])]).fan.key, 'medal');
 });
