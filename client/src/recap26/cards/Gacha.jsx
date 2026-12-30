@@ -6,29 +6,51 @@ const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 @keyframes gacha-enterGacha{0%{transform:translateY(560px) rotate(-9deg)}55%{transform:translateY(-26px) rotate(4deg)}78%{transform:translateY(8px) rotate(-1.5deg)}100%{transform:none}}
 @keyframes gacha-hint{0%,15%{transform:rotate(-28deg)}65%,100%{transform:rotate(34deg)}}
 @keyframes gacha-turn{0%{transform:rotate(0)}18%{transform:rotate(-24deg)}100%{transform:rotate(360deg)}}
+@keyframes gacha-shade{from{opacity:0}to{opacity:1}}
 @keyframes gacha-pop{0%{transform:scale(0)}65%{transform:scale(1.12)}100%{transform:none}}
 .go:focus-visible{outline:4px solid #17131a;outline-offset:-6px;border-radius:24px}
 @media (prefers-reduced-motion:reduce){.r26 *{animation-duration:.01s !important;animation-delay:0s !important;transition:none !important}}`;
 
-// 캡슐이 떨어지는 자리. 4개까지 한 줄로 크게, 14개까지 두 줄, 그보다 많으면 세 줄. 뒷줄부터 그린다
 const COLOR = ['red', 'blue', 'lime', 'pink', 'yellow'];
-function capsules(n) {
-  const size = n < 2 ? 116 : n < 4 ? 98 : n < 8 ? 76 : n < 11 ? 66 : 58, rows = n < 5 ? 1 : n < 15 ? 2 : 3;
-  return Array.from({ length: rows }, (_, r) => {
-    const c = Math.floor(n / rows) + (r < n % rows ? 1 : 0);
-    return Array.from({ length: c }, (_, i) => ({
-      size,
-      color: COLOR[(i + r * 2) % 5],
-      x: 195 - size / 2 + (i - (c - 1) / 2) * Math.min(size * 1.14, 362 / c),
-      y: 830 - size * (1 + r * 0.8) - 8 + (i % 2 ? 7 : 0),
-      spin: (i % 2 ? -1 : 1) * (340 + i * 9),
-    }));
-  }).reverse().flat();
+// 쌓인 통. 아래층부터 채우고, 위층은 아래 두 개 사이에 얹힌다. 조금씩 어긋나고 앞에 있는 통이 뒤를 가린다. 같은 개수면 늘 같은 모양이다
+function pile(n) {
+  let seed = n * 131 + 7;
+  const about = a => ((seed = (seed * 16807) % 2147483647) / 2147483647 * 2 - 1) * a;
+  const size = n < 3 ? 112 : n < 6 ? 92 : n < 11 ? 74 : n < 16 ? 66 : 59;
+  let base = 1;
+  while (base * (base + 1) / 2 < n) base++;
+  if (n > 10) base = Math.min(base + 1, 7);
+  const gap = Math.min(size * 0.9, (384 - size) / (base - 1 || 1)), out = [];
+  for (let left = n, r = 0; left; r++) {
+    const c = Math.min(base - r, left), shift = c < base - r ? about(size * 0.35) : 0;
+    for (let i = 0; i < c; i++) {
+      out.push({
+        r,
+        size: size * (1 + about(0.045)),
+        x: 195 + shift + (i - (c - 1) / 2) * gap + about(size * 0.09),
+        y: 834 - size / 2 - r * size * 0.63 - (r ? 0 : Math.abs(about(size * 0.16))) + about(size * 0.05),
+        spin: about(75),
+      });
+    }
+    left -= c;
+  }
+  // 두 개는 서로 기댄다
+  if (n === 2) {
+    Object.assign(out[0], { x: 140, y: 779, spin: -18 });
+    Object.assign(out[1], { x: 226, y: 766, spin: 38 });
+  }
+  // 붙어 있는 통끼리는 색이 다르다
+  out.forEach((p, i) => {
+    const near = out.slice(0, i).filter(q => Math.hypot(q.x - p.x, q.y - p.y) < p.size * 1.15).map(q => q.color);
+    p.i = i;
+    p.color = [0, 1, 2, 3, 4].map(k => COLOR[(i * 2 + k) % 5]).find(c => !near.includes(c)) || COLOR[i % 5];
+  });
+  return out;
 }
 // 기계 입구에서 튀어나와 구르며 자리를 잡는다
-const drop = ({ x, y, size, spin: r }, i) => {
-  const dx = 195 - x - size / 2, dy = 598 - y - size / 2;
-  return `@keyframes gacha-drop${i}{0%{transform:translate(${dx}px,${dy}px) scale(.2);opacity:0;animation-timing-function:ease-out}12%{opacity:1}38%{transform:translate(${dx * 0.45}px,${dy - 34 - i % 3 * 16}px) scale(.85) rotate(${r * 0.4}deg);animation-timing-function:ease-in}68%{transform:translate(0,0) rotate(${r * 0.85}deg);animation-timing-function:ease-out}82%{transform:translate(0,-15px) rotate(${r * 0.95}deg);animation-timing-function:ease-in}100%{transform:translate(0,0) rotate(${r}deg);opacity:1}}`;
+const drop = ({ i, r, x, y, spin }) => {
+  const dx = 195 - x, dy = 598 - y, roll = k => (spin + (i % 2 ? -360 : 360) * (k - 1)).toFixed(1) + 'deg';
+  return `@keyframes gacha-drop${i}{0%{transform:translate(${dx}px,${dy}px) rotate(${roll(0)}) scale(.2);opacity:0;animation-timing-function:ease-out}12%{opacity:1}38%{transform:translate(${dx * 0.45}px,${Math.min(dy, -40) - 34 - i % 3 * 16}px) rotate(${roll(0.4)}) scale(.85);animation-timing-function:ease-in}68%{transform:translate(0,0) rotate(${roll(0.85)});animation-timing-function:ease-out}82%{transform:translate(0,${r ? -9 : -14}px) rotate(${roll(0.95)});animation-timing-function:ease-in}100%{transform:translate(0,0) rotate(${roll(1)});opacity:1}}`;
 };
 
 export default class Gacha extends Card {
@@ -37,8 +59,11 @@ export default class Gacha extends Card {
   constructor(props) {
     super(props);
     this.state = { step: 0 };
-    this.caps = capsules(props.d.keys.length);
-    this.css = CSS + this.caps.map(drop).join('');
+    const caps = pile(props.d.keys.length), left = Math.min(...caps.map(c => c.x - c.size / 2)), right = Math.max(...caps.map(c => c.x + c.size / 2));
+    this.css = CSS + caps.map(drop).join('');
+    this.shade = { left: left - 16 + 'px', width: right - left + 32 + 'px' };
+    // 위층과 뒤에 있는 통부터 그린다
+    this.caps = caps.sort((a, b) => b.r - a.r || a.y - b.y);
   }
   componentWillUnmount() {
     clearTimeout(this.a);
@@ -120,9 +145,12 @@ export default class Gacha extends Card {
               <span aria-hidden="true" style={{ position: 'absolute', left: '206px', top: '408px', fontFamily: '\'QL Jalnan\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '28px', lineHeight: '40px', color: '#ffe14a', WebkitTextStroke: '8px #17131a', paintOrder: 'stroke fill', whiteSpace: 'nowrap' }}>돌리기</span>
             </>)}
           </div>
-          {out && this.caps.map((c, i) => (
-            <img key={i} src={img('cap-' + c.color)} alt="" style={{ position: 'absolute', left: c.x + 'px', top: c.y + 'px', width: c.size + 'px', height: c.size + 'px', animation: `gacha-drop${i} 0.85s ${(i * Math.min(0.11, 0.7 / this.caps.length)).toFixed(2)}s both` }} />
-          ))}
+          {out && (<>
+            <div aria-hidden="true" style={{ position: 'absolute', ...this.shade, top: '806px', height: '40px', background: 'radial-gradient(closest-side, rgba(0,30,60,.5), rgba(0,30,60,.24) 60%, transparent)', animation: 'gacha-shade .4s .5s ease-out both' }} />
+            {this.caps.map(c => (
+              <img key={c.i} src={img('cap-' + c.color)} alt="" style={{ position: 'absolute', left: c.x - c.size / 2 + 'px', top: c.y - c.size / 2 + 'px', width: c.size + 'px', height: c.size + 'px', animation: `gacha-drop${c.i} 0.85s ${(c.i * Math.min(0.11, 0.7 / this.caps.length)).toFixed(2)}s both` }} />
+            ))}
+          </>)}
           {idle && (
             <button type="button" className="go" onClick={go} aria-label="손잡이 돌려서 키링 뽑기" style={{ position: 'absolute', left: '0', top: '120px', width: '390px', height: '724px', border: '0', background: 'transparent', pointerEvents: 'none' }} />
           )}

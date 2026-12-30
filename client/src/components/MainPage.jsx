@@ -3,8 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAttendance, useEvents } from '../attendance'
 import { loadHome } from '../recap26/home'
 import { local, session } from '../store'
-import { typeOf } from './eventTypes'
-import { Check, Clock, Day, Filter, Go, Next, Pin, Prev } from './icons'
+import { videosOf } from '../videos'
+import { isPrivate, typeOf } from './eventTypes'
+import { Check, Clock, Day, Filter, Go, Next, Pin, Play, Prev, Tube } from './icons'
 import Sheet from './Sheet'
 import Switch from './Switch'
 
@@ -15,21 +16,24 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const monthOf = event => +event.date.slice(5, 7)
 const dowOf = event => new Date(`${event.date}T00:00:00Z`).getUTCDay()
 const isLive = event => (event.tags || '').includes('live_ok')
-// 'SBS 목동 사옥 (서울 양천)' → 'SBS 목동 사옥, 서울 양천'
-const placeOf = event => (event.location || '').replace(/\s*\(([^()]*)\)$/, ', $1')
+// 'SBS 목동 사옥 (서울 양천)' → 'SBS 목동 사옥, 서울 양천'. 2025년은 장소를 적어 두지 않았고, 기념 카페는 여러 군데라서 넣지 않는다
+const placeOf = event => {
+  if (event.location) return event.location.replace(/\s*\(([^()]*)\)$/, ', $1')
+  return event.date < '2026' || event.title.includes('기념 카페') ? '' : '장소 비공개'
+}
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
 
 const readFilter = name => local.get(`filter_include_${name}`) === 'true'
 
-// 보던 연도와 달. 리캡이나 로그인에 다녀오거나 새로고침해도 그대로 있다
+// 보던 연도와 자리. 리캡이나 로그인에 다녀오거나 새로고침해도 그대로 있다
 const readView = () => {
   try {
-    const { year, month } = JSON.parse(session.get('view'))
-    if (YEARS.includes(year) && MONTHS.includes(month)) return { year, month }
+    const { year, y } = JSON.parse(session.get('view'))
+    if (YEARS.includes(year)) return { year, y: y > 0 ? y : 0 }
   } catch {
     // 처음 열었다
   }
-  return { year: 2026, month: 12 }
+  return { year: 2026, y: 0 }
 }
 
 function RecapButton({ year, open, onClick }) {
@@ -49,13 +53,20 @@ function EventCard({ event, on, onOpen, onToggle }) {
   const place = placeOf(event)
   return (
     <div className={on ? 'event on' : 'event'}>
-      <button type="button" className="event-info" onClick={onOpen}>
-        <span className="type" style={{ color, background }}>{label}</span>
+      <button type="button" className="event-hit" aria-pressed={on} aria-label={`${event.title} ${on ? '출석 취소' : '출석 체크'}`} onClick={onToggle} />
+      <div className="event-info">
+        <div className="event-tags">
+          <span className="type" style={{ color, background }}>{label}</span>
+          {isPrivate(event) && <span className="event-private">비공개 스케줄</span>}
+          {isLive(event) && <span className="event-live">라이브(생방)를 봤으면 출석 인정</span>}
+        </div>
         <span className="event-name">{event.title}</span>
-        {isLive(event) && <span className="event-live">라이브(생방)을 봤으면 출석으로 인정해요</span>}
         {place && <span className="event-place"><Pin size={13} width={2.2} /><span>{place}</span></span>}
-      </button>
-      <button type="button" className="event-check" aria-pressed={on} aria-label={`${event.title} ${on ? '출석 취소' : '출석 체크'}`} onClick={onToggle}><Check size={22} /></button>
+      </div>
+      <div className="event-side">
+        <span className="event-check"><Check size={22} /></span>
+        <button type="button" className="event-more" aria-label={`${event.title} 상세보기`} onClick={onOpen}>상세보기</button>
+      </div>
     </div>
   )
 }
@@ -66,12 +77,16 @@ function EventSheet({ event, on, onToggle, onClose }) {
   const rows = [[<Day />, '날짜', `${event.date.replaceAll('-', '.')} (${DOW[dowOf(event)]})`]]
   if (place) rows.push([<Pin size={18} width={2} />, '장소', place])
   if (event.runtime > 0) rows.push([<Clock />, '공연 시간', `약 ${event.runtime}분`])
+  const videos = videosOf(event)
   return (
     <Sheet label="일정 상세" onClose={onClose}>
       <div className="detail-head">
-        <span className="type" style={{ color, background }}>{label}</span>
+        <div className="event-tags">
+          <span className="type" style={{ color, background }}>{label}</span>
+          {isPrivate(event) && <span className="event-private">비공개 스케줄</span>}
+          {isLive(event) && <span className="event-live">라이브(생방)를 봤으면 출석으로 인정해요</span>}
+        </div>
         <h2>{event.title}</h2>
-        {isLive(event) && <span>라이브(생방)을 봤으면 출석으로 인정해요</span>}
       </div>
       <dl className="detail-rows">
         {rows.map(([icon, name, value]) => (
@@ -80,6 +95,15 @@ function EventSheet({ event, on, onToggle, onClose }) {
             <div><dt>{name}</dt><dd>{value}</dd></div>
           </div>
         ))}
+        {videos.length > 0 && (
+          <div className="detail-tube">
+            <Tube />
+            <div>
+              <dt>유튜브</dt>
+              <dd>{videos.map(v => <a key={v.id} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer"><Play />{v.name}</a>)}</dd>
+            </div>
+          </div>
+        )}
       </dl>
       <button type="button" className={on ? 'wide pink' : 'wide line'} aria-pressed={on} onClick={onToggle}>
         <Check size={20} />{on ? '출석함' : '출석 체크'}
@@ -88,7 +112,7 @@ function EventSheet({ event, on, onToggle, onClose }) {
   )
 }
 
-function FilterSheet({ filter, onApply, onClose }) {
+function FilterSheet({ filter, shut, onApply, onClose }) {
   const [draft, setDraft] = useState(filter)
   const row = (name, label) => (
     <div className="filter-row">
@@ -102,21 +126,24 @@ function FilterSheet({ filter, onApply, onClose }) {
       <div>
         {row('fansign', '팬싸 포함')}
         {row('overseas', '해외 포함')}
+        {shut && row('private', '비공개 스케줄 포함')}
       </div>
       <button type="button" className="wide navy" onClick={() => onApply(draft)}>적용</button>
     </Sheet>
   )
 }
 
+const atEnd = () => window.scrollY > 0 && window.scrollY + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 2
+
 function MainPage({ user, onLogout }) {
   const navigate = useNavigate()
   const { state } = useLocation()
-  const [{ year, month }, setView] = useState(readView)
-  const [filter, setFilter] = useState(() => ({ fansign: readFilter('fansign'), overseas: readFilter('overseas') }))
+  const [view] = useState(readView)
+  const [year, setYear] = useState(view.year)
+  const [filter, setFilter] = useState(() => ({ fansign: readFilter('fansign'), overseas: readFilter('overseas'), private: readFilter('private') }))
   const [toast, setToast] = useState(0) // 저장하지 못한 횟수. 0이면 알림이 없다
   const { events, eventsError, reloadEvents } = useEvents(year)
   const { attended, toggle, attendanceError, reloadAttendance } = useAttendance(user, useCallback(() => setToast(n => n + 1), []))
-  const listTop = useRef(null)
   const closing = useRef(null)
   const opener = useRef(null)
 
@@ -126,28 +153,79 @@ function MainPage({ user, onLogout }) {
     return () => clearTimeout(timer)
   }, [toast])
 
-  const view = next => {
-    const v = { year, month, ...next }
-    session.set('view', JSON.stringify(v))
-    setView(v)
-  }
-
-  // 목록을 내려 보다가 달을 바꾸면 그 달의 처음부터 보여준다
-  useLayoutEffect(() => {
-    const el = listTop.current
+  // 지금 보이는 달을 위에 적는다. 달을 눌러 옮겨 가는 동안에는 누른 달을 그대로 두고, 화면이 멈추거나 직접 움직이면 다시 보이는 달을 따른다
+  const [month, setMonth] = useState(1)
+  const head = useRef(null)
+  const aim = useRef(0)
+  const goal = useRef(null)
+  const look = useCallback(() => {
+    if (!head.current) return
+    const line = head.current.getBoundingClientRect().bottom + 40
+    let m = 1
+    for (const el of document.querySelectorAll('[data-month]')) if (atEnd() || el.getBoundingClientRect().top <= line) m = +el.dataset.month
+    setMonth(m)
+  }, [])
+  const hold = useCallback(() => {
+    clearTimeout(aim.current)
+    aim.current = setTimeout(() => {
+      aim.current = 0
+      // 맨 아래에서는 누른 달이 화면에 있어도 위까지 올라오지 못한다
+      if (!atEnd() || goal.current.getBoundingClientRect().top > window.innerHeight || goal.current.getBoundingClientRect().bottom < 0) look()
+    }, 400)
+  }, [look])
+  const ready = !!(events && attended)
+  const jump = m => {
+    const el = [...document.querySelectorAll('[data-month]')].find(q => +q.dataset.month >= m)
     if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).scrollMarginTop)
-    if (window.scrollY > top) window.scrollTo(0, top)
-  }, [year, month])
+    goal.current = el
+    hold()
+    setMonth(m)
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    if (!ready) return undefined
+    const onScroll = () => (aim.current ? hold() : look())
+    const free = e => {
+      if (e.target.closest?.('.month, .bars')) return
+      clearTimeout(aim.current)
+      aim.current = 0
+    }
+    const own = ['wheel', 'touchmove', 'pointerdown', 'keydown'], first = requestAnimationFrame(look)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    own.forEach(t => window.addEventListener(t, free, { passive: true }))
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', onScroll)
+      own.forEach(t => window.removeEventListener(t, free))
+      clearTimeout(aim.current)
+      aim.current = 0
+    }
+  }, [ready, year, look, hold])
+
+  // 다시 열면 보던 자리로 간다
+  const back = useRef(view.y)
+  useLayoutEffect(() => {
+    if (!ready || !back.current) return
+    window.scrollTo(0, back.current)
+    back.current = 0
+  }, [ready])
+  useLayoutEffect(() => {
+    const keep = () => session.set('view', JSON.stringify({ year, y: back.current || Math.round(window.scrollY) }))
+    window.addEventListener('pagehide', keep)
+    return () => {
+      window.removeEventListener('pagehide', keep)
+      keep()
+    }
+  }, [year])
 
   const stats = useMemo(() => {
     if (!events || !attended) return null
-    const counted = events.filter(e => (filter.fansign || e.type !== 'fansign') && (filter.overseas || e.type !== 'overseas'))
+    const counted = events.filter(e => (filter.fansign || e.type !== 'fansign') && (filter.overseas || e.type !== 'overseas') && (filter.private || !isPrivate(e)))
     const count = list => ({ n: list.filter(e => attended.has(e.id)).length, all: list.length })
     return {
       ...count(counted),
       months: MONTHS.map(m => count(counted.filter(e => monthOf(e) === m))),
-      // 출석이 하나라도 있으면 리캡이 열린다. 필터로 뺀 팬싸와 해외도 센다
+      // 출석이 하나라도 있으면 리캡이 열린다. 필터로 뺀 팬싸, 해외, 비공개 스케줄도 센다
       any: events.some(e => attended.has(e.id)),
     }
   }, [events, attended, filter])
@@ -155,12 +233,13 @@ function MainPage({ user, onLogout }) {
   const days = useMemo(() => {
     const out = []
     for (const e of events || []) {
-      if (monthOf(e) !== month) continue
-      if (out.at(-1)?.date !== e.date) out.push({ date: e.date, dow: dowOf(e), items: [] })
+      const last = out.at(-1), m = monthOf(e)
+      if (last?.date !== e.date) out.push({ date: e.date, m, first: last?.m !== m, dow: dowOf(e), items: [] })
       out.at(-1).items.push(e)
     }
     return out
-  }, [events, month])
+  }, [events])
+  const shut = !!events?.some(isPrivate)
 
   // 창은 방문 기록에 하나 쌓아서 연다. 휴대폰의 뒤로 가기로도 닫힌다
   const openSheet = sheet => {
@@ -179,6 +258,7 @@ function MainPage({ user, onLogout }) {
   const applyFilter = next => {
     local.set('filter_include_fansign', next.fansign)
     local.set('filter_include_overseas', next.overseas)
+    local.set('filter_include_private', next.private)
     setFilter(next)
     closeSheet()
   }
@@ -194,6 +274,10 @@ function MainPage({ user, onLogout }) {
 
   const now = stats?.months[month - 1]
   const at = YEARS.indexOf(year)
+  const turn = to => {
+    back.current = 0
+    setYear(YEARS[to])
+  }
 
   return (
     <div className="ql">
@@ -206,15 +290,16 @@ function MainPage({ user, onLogout }) {
         </header>
 
         <div className="years" role="group" aria-label="연도 선택">
-          <button type="button" className="round" disabled={at === 0} aria-label="이전 연도" onClick={() => view({ year: YEARS[at - 1] })}><Prev /></button>
+          <button type="button" className="round" disabled={at === 0} aria-label="이전 연도" onClick={() => turn(at - 1)}><Prev /></button>
           <span aria-live="polite">{year}</span>
-          <button type="button" className="round" disabled={at === YEARS.length - 1} aria-label="다음 연도" onClick={() => view({ year: YEARS[at + 1] })}><Next /></button>
+          <button type="button" className="round" disabled={at === YEARS.length - 1} aria-label="다음 연도" onClick={() => turn(at + 1)}><Next /></button>
         </div>
 
         <div className="filter-bar">
           <button type="button" onClick={() => openSheet({ filter: true })}><Filter />출석률 필터</button>
           <span>팬싸 {filter.fansign ? '포함' : '제외'}</span>
           <span>해외 {filter.overseas ? '포함' : '제외'}</span>
+          {shut && <span>비공개 {filter.private ? '포함' : '제외'}</span>}
         </div>
 
         {!stats && (eventsError || attendanceError) ? (
@@ -241,7 +326,7 @@ function MainPage({ user, onLogout }) {
               </div>
               <div className="bars" role="group" aria-label="월별 출석">
                 {stats.months.map((s, i) => (
-                  <button type="button" key={i} aria-label={`${i + 1}월 ${s.n}/${s.all} 출석`} onClick={() => view({ month: i + 1 })}>
+                  <button type="button" key={i} aria-label={`${i + 1}월 ${s.n}/${s.all} 출석`} onClick={() => jump(i + 1)}>
                     <span className="bar"><span style={{ height: `${Math.max(s.all ? (s.n / s.all) * 100 : 0, s.n ? 12 : 0)}%` }} /></span>
                     <span className="bar-m">{i + 1}</span>
                   </button>
@@ -249,25 +334,24 @@ function MainPage({ user, onLogout }) {
               </div>
             </section>
 
-            <div className="list-top" ref={listTop} />
-            <div className="month">
+            <div className="month" ref={head}>
               <div className="month-row">
-                <button type="button" className="round" disabled={month === 1} aria-label="이전 달" onClick={() => view({ month: month - 1 })}><Prev /></button>
+                <button type="button" className="round" disabled={month === 1} aria-label="이전 달" onClick={() => jump(month - 1)}><Prev /></button>
                 <div>
                   <h2>{month}월</h2>
                   <span>{now.n}/{now.all} ({pct(now.n, now.all)}%)</span>
                 </div>
-                <button type="button" className="round" disabled={month === 12} aria-label="다음 달" onClick={() => view({ month: month + 1 })}><Next /></button>
+                <button type="button" className="round" disabled={month === 12} aria-label="다음 달" onClick={() => jump(month + 1)}><Next /></button>
               </div>
               <div className="month-bar"><div style={{ width: `${pct(now.n, now.all)}%` }} /></div>
             </div>
 
             <div className="days">
-              {!days.length && <div className="empty">이 달에는 일정이 없어요</div>}
               {days.map(d => (
-                <div className="day" key={d.date}>
+                <div className="day" key={d.date} data-month={d.first ? d.m : undefined}>
                   <div className="day-date">
-                    <span>{+d.date.slice(8)}</span>
+                    {d.first && <span className="day-month">{d.m}월</span>}
+                    <span className="day-n">{+d.date.slice(8)}</span>
                     <span className={d.dow === 0 ? 'sun' : d.dow === 6 ? 'sat' : undefined}>{DOW[d.dow]}</span>
                   </div>
                   <div className="day-items">
@@ -285,7 +369,7 @@ function MainPage({ user, onLogout }) {
       </div>
 
       {toast > 0 && <div className="toast" role="alert" key={toast}>저장하지 못했어요. 잠시 후 다시 시도해주세요.</div>}
-      {state?.filter && <FilterSheet filter={filter} onApply={applyFilter} onClose={closeSheet} />}
+      {state?.filter && <FilterSheet filter={filter} shut={shut} onApply={applyFilter} onClose={closeSheet} />}
       {sheetEvent && <EventSheet event={sheetEvent} on={attended.has(sheetEvent.id)} onToggle={() => check(sheetEvent)} onClose={closeSheet} />}
     </div>
   )

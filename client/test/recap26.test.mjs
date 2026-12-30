@@ -18,23 +18,23 @@ const names = d => d.keys.map(k => `${k.label} ${k.crit}`);
 
 test('23번 간 팬: 시안과 같은 숫자', () => {
   const d = run(L23);
-  assert.deepEqual([d.n, d.hours, d.rate, d.bestMonth, d.streak.length, d.types.title, d.types.n], [23, 25, 20, { m: 5, n: 6 }, 4, '페스티벌', 9]);
+  assert.deepEqual([d.n, d.hours, d.rate, d.bestMonth, d.streak.length, d.types.title, d.types.n], [23, 25, 32, { m: 5, n: 6 }, 4, '페스티벌', 9]);
   assert.deepEqual([...d.cities].sort(), ['서울', '창원', '부산', '전주', '도쿄', '인천', '진주', '고양', '과천'].sort());
-  assert.deepEqual(names(d), ['큐떱 많이 봄 오프 총 20번 이상', '앵콜콘 두 번 감 2번 이상', '로켓런처 올출 2번 모두', '락페 많이 감 2번 이상', '페스티벌 많이 감 7번 이상', '대학축제 감 1번 이상', '해외도 감 1번 이상', '사녹 감 1번 이상', '자체 이벤트 감 1번 이상', '자주 당첨됨 3번 이상', '게임 행사 감 1번 이상', '시구 봄 1번 이상', '평일도 출석 1번 이상', '먼 지역 많이 감 5번 이상']);
+  assert.deepEqual(names(d), ['큐떱 많이 봄 오프 총 23번', '앵콜콘 두 번 감 2번', '로켓런처 올출 2번 모두', '락페 많이 감 3번', '페스티벌 많이 감 9번', '대학축제 감 3번', '해외도 감 1번', '사녹 감 1번', '자체 이벤트 감 1번', '자주 당첨됨 3번', '게임 행사 감 1번', '시구 봄 1번', '평일도 출석 9번', '먼 지역 많이 감 5번']);
 });
 
 test('1번 간 팬', () => {
   const d = run(pick(['09-12']));
   assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.fan.key], [1, 3, 1, 24, 1, 'few']);
   assert.deepEqual(d.fan.rows, [['첫 만남', '9월 12일'], ['그날의 오프', '콘서트'], ['그날의 요일', '토요일']]);
-  assert.deepEqual(names(d), ['큐떱 봄 오프 총 1번 이상', '로켓런처 감 1번 이상']);
+  assert.deepEqual(names(d), ['큐떱 봄 오프 총 1번', '로켓런처 감 1번']);
 });
 
 test('모두 간 팬', () => {
   const d = run(E.map(e => e.id));
   assert.deepEqual([d.n, d.hours, d.rate, d.km, d.streak.length, d.cities.length, d.keys.length, d.types.n], [114, 101, 100, 105308, 114, 32, 21, 27]);
   assert.deepEqual(d.fan.rows, [['만난 횟수', '114번'], ['가장 오래 못 본 기간', '41일'], ['한 달 최고 기록', '34번']]);
-  assert.deepEqual(names(d), ['쌉고인물 오프 총 110번 이상', '앵콜콘 올출 3번 모두', '로켓런처 올출 2번 모두', '락페 올출 4번 모두', '페스티벌 올출 18번 모두', '대학축제 올출 9번 모두', '해외 올출 27번 모두', '팬싸 올출 17번 모두', '사녹 올출 5번 모두', '유일한 햄부기 사녹 행복해져라 사녹', '본방 올출 6번 모두', '자체 이벤트 올출 3번 모두', '낭만의 제주 제주 버스킹', '생일카페 올출 5번 모두', '팝업 올출 4번 모두', '전부 다 당첨됨 6번 모두', '게임 행사 올출 5번 모두', '시구 올출 2번 모두', '평일 진짜 많이 출석 34번 이상', '먼 지역 진짜 많이 감 11번 이상', '두 탕 진짜 많이 뜀 5번 이상']);
+  assert.deepEqual(names(d), ['쌉고인물 오프 총 114번', '앵콜콘 올출 3번 모두', '로켓런처 올출 2번 모두', '락페 올출 4번 모두', '페스티벌 올출 18번 모두', '대학축제 올출 9번 모두', '해외 올출 27번 모두', '팬싸 올출 17번 모두', '사녹 올출 5번 모두', '유일한 햄부기 사녹 행복해져라 사녹', '본방 다 봄 6번 모두', '자체 이벤트 올출 3번 모두', '낭만의 제주 제주 버스킹', '생일카페 올출 5번 모두', '팝업 올출 4번 모두', '전부 다 당첨됨 6번 모두', '게임 행사 올출 5번 모두', '시구 올출 2번 모두', '평일 진짜 많이 출석 48번', '먼 지역 진짜 많이 감 15번', '두 탕 진짜 많이 뜀 7번']);
 });
 
 test('일정마다 도시를 찾는다', () => E.filter(e => e.lat).forEach(e => assert.ok(cityOf(e), e.title)));
@@ -104,4 +104,19 @@ test('어떤 조합이어도 빈 값이 나오지 않는다', () => {
     assert.ok(d.fan.rows.every(r => r.every(Boolean)), JSON.stringify(d.fan));
     assert.ok(d.keys.length >= 1 && d.keys.length <= 21);
   }
+});
+
+test('출석률은 팬싸, 해외, 비공개 스케줄을 뺀 69개로 센다', () => {
+  const T = f => E.filter(f).map(e => e.id), out = e => ['fansign', 'overseas'].includes(e.type) || /ASML/.test(e.title);
+  assert.equal(T(e => !out(e)).length, 69);
+  assert.equal(run(T(e => !out(e))).rate, 100);
+  assert.equal(run(T(out)).rate, 0);
+});
+
+test('영상 목록의 일정이 모두 있다', async () => {
+  const { videosOf } = await import('../src/videos.js');
+  const all = E.map(e => [e, videosOf(e)]).filter(q => q[1].length);
+  assert.equal(all.length, 99);
+  assert.ok(all.every(([, v]) => v.every(q => /^[\w-]{11}(&t=\d+s)?$/.test(q.id)) && new Set(v.map(q => q.name)).size === v.length && new Set(v.map(q => q.id)).size === v.length));
+  assert.deepEqual(videosOf(E.find(e => e.title.includes('컬투쇼'))).map(q => q.name), ['공식 영상', '직캠 영상 1', '직캠 영상 2', '직캠 영상 3']);
 });

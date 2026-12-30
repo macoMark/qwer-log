@@ -168,7 +168,8 @@ class Shots {
   stop() {
     this.dead = true;
     this.subs.clear();
-    this.list.forEach(s => s.url && URL.revokeObjectURL(s.url));
+    // 저장하고 바로 닫혀도 내려받기가 끊기지 않게 조금 있다가 치운다
+    setTimeout(() => this.list.forEach(s => s.url && URL.revokeObjectURL(s.url)), 60000);
   }
 }
 

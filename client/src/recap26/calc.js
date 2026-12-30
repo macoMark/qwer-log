@@ -1,5 +1,6 @@
 // 2026 리캡에 나오는 모든 숫자와 이름을 출석 기록으로 계산한다. 화면을 그리는 코드는 여기에 넣지 않는다
 import { LAB, CNT, CR } from './keyrings.js';
+import { isPrivate } from '../components/eventTypes.js';
 
 const live = e => e.tags.includes('live_ok'); // 라이브로 봐도 출석인 일정
 const is = (...t) => e => t.includes(e.type);
@@ -100,7 +101,7 @@ export function keyrings(list, events, far) {
     const [, many, whole, lots] = CR[k] || [];
     // 0 한 번 이상, 1 많이, 2 전부, 3 진짜 많이
     const t = whole && n >= all ? 2 : lots && n >= lots ? 3 : many && n >= many ? 1 : 0;
-    out.push({ img: 'k-' + k + ['', '-g', '-a', '-p'][t], label: LAB[k][t], tone: t, crit: ONE[k] || CR[k][t] + (t === 2 ? '번 모두' : '번 이상'), wide: k === 'home' });
+    out.push({ img: 'k-' + k + ['', '-g', '-a', '-p'][t], label: LAB[k][t], tone: t, crit: ONE[k] || n + (t === 2 ? '번 모두' : '번'), wide: k === 'home' });
   };
   for (const [k, pick] of KEYS(far)) {
     const n = list.filter(pick).length;
@@ -109,7 +110,7 @@ export function keyrings(list, events, far) {
   const two = doubles(list);
   if (two) add('two', two);
   const c = CNT.findLast(q => list.length >= q[1]);
-  if (c) out.unshift({ img: 'k-' + c[0], label: c[2], tone: c[3], crit: '오프 총 ' + c[1] + '번 이상', wide: false });
+  if (c) out.unshift({ img: 'k-' + c[0], label: c[2], tone: c[3], crit: '오프 총 ' + list.length + '번', wide: false });
   return out;
 }
 
@@ -167,13 +168,15 @@ export function buildRecap(rows, ids, home) {
   const tn = Math.max(...Object.values(count)), types = Object.keys(TYPE_NAME).filter(t => count[t] === tn);
   const cities = uniq(list.filter(went).map(e => cityOf(e)?.[0]).filter(Boolean)).sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
   const title = types.length > 2 ? '골고루' : types.map(t => TYPE_NAME[t]).join(', ');
+  // 출석률에서는 팬싸, 해외, 비공개 스케줄을 뺀다
+  const counted = events.filter(e => e.type !== 'fansign' && e.type !== 'overseas' && !isPrivate(e));
   const [bm, bn] = most(list, month), km = home.none || !cities.length ? 0 : Math.max(1, distance(list, home));
   return {
     n,
     hours: min ? Math.max(1, Math.round(min / 60)) : 0,
     // 출석판: 일정 하나에 구멍 하나. { m: 달, i: 그달의 몇 번째(0부터), on: 갔는지 }
     seats: events.map((e, k) => ({ m: month(e), i: events.slice(0, k).filter(q => month(q) === month(e)).length, on: on.has(e.id) })),
-    rate: Math.max(1, Math.round(n / events.length * 100)),
+    rate: Math.round(counted.filter(e => on.has(e.id)).length / counted.length * 100),
     bestMonth: { m: bm, n: bn },
     streak: streak(events, e => on.has(e.id)), // seats의 몇 번째인지
     // 제일 많이 간 유형. 하나, 동점 둘, 셋 이상(골고루)

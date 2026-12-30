@@ -55,25 +55,28 @@ export default class Save extends Card {
   back() {
     return this.esc();
   }
-  // 하나라도 고르면 시간이 멈춘다. 모두 해제하면 처음부터 다시 센다
+  // 하나라도 고르면 시간이 멈춘다. 모두 해제하면 처음부터 다시 세고, 저장하면 3초 뒤에 닫는다
   ready() {
     const { on, msg, big } = this.state, some = on.some(Boolean);
     if (this.had && !some) this.props.nav.again = true;
     this.had = some;
-    return !some && !big && msg !== BUSY && this.shots.done;
+    return (this.saved || (!some && this.shots.done)) && !big && msg !== BUSY;
   }
   pick(i) {
     if (this.state.msg === BUSY) return;
     clearTimeout(this.timer);
+    this.saved = false;
     const ok = this.shots.list.map(s => !s.failed);
     this.setState(s => {
       const all = ok.every((v, k) => !v || s.on[k]);
       return { on: s.on.map((v, k) => (i === undefined ? ok[k] && !all : k === i ? !v : v)), msg: '' };
     });
   }
+  // 저장하는 동안과 저장한 뒤에는 다시 눌러도 또 받지 않는다. 다른 이미지를 고르면 다시 저장할 수 있다
   async save() {
-    const list = this.shots.list.filter((s, i) => this.state.on[i] && !s.failed);
-    if (!list.length || this.busy || this.state.msg === BUSY) return;
+    const on = this.state.on, list = this.shots.list.filter((s, i) => on[i] && !s.failed);
+    if (!list.length || this.busy || this.saved) return;
+    this.busy = true;
     clearTimeout(this.timer);
     // 아직 만들고 있는 사진을 골랐으면 기다린다
     if (!list.every(s => s.file)) {
@@ -82,33 +85,34 @@ export default class Save extends Card {
     }
     if (!this.off) return;
     const got = list.filter(s => s.file), files = got.map(s => s.file);
-    let msg = got.length ? '저장했어요' : '다시 눌러주세요';
-    if (got.length) {
+    let msg = got.length ? '저장했어요' : '다시 눌러주세요', kept = got.length > 0;
+    if (kept) {
       try {
         const way = saveWay(files);
         if (way === 'download') {
           this.setState({ msg: BUSY });
           await download(got);
-          // 여러 장이면 브라우저가 허용할지 물을 수 있어서 다 받았는지는 알 수 없다
-          if (got.length > 1) msg = '';
         } else if (way === 'share') {
-          this.busy = true;
           await navigator.share({ files });
         } else {
           await this.enlarge(got);
           msg = '';
+          kept = false;
         }
       } catch (err) {
+        kept = false;
         // 공유 창을 그냥 닫은 것은 오류가 아니다. 누른 지 오래돼서 막혔으면 다시 누르게 하고, 그 밖에는 크게 띄운다
         msg = err.name === 'NotAllowedError' ? '다시 눌러주세요' : '';
         if (!/^(Abort|NotAllowed|InvalidState)Error$/.test(err.name)) await this.enlarge(got);
-      } finally {
-        this.busy = false;
       }
     }
+    this.busy = false;
     if (!this.off) return;
+    // 공유 창을 그냥 닫았거나, 저장하지 못했거나, 그사이 다른 이미지를 골랐으면 그대로 멈춰 있는다
+    this.saved = kept && this.state.on === on;
+    if (this.saved) this.props.nav.left = 3;
     this.setState({ msg });
-    if (msg) this.timer = setTimeout(() => this.setState({ msg: '' }), 2000);
+    if (msg && !this.saved) this.timer = setTimeout(() => this.setState({ msg: '' }), 2000);
   }
   // 앱 안 브라우저: 이미지를 크게 띄워 길게 눌러 저장하게 한다
   async enlarge(list) {
@@ -154,7 +158,7 @@ export default class Save extends Card {
           })}
           <div aria-hidden="true" style={{ position: 'absolute', left: '142px', top: '328px', width: '106px', height: '188px', background: '#ffffff', transform: 'rotate(-2deg)', pointerEvents: 'none', opacity: 0, animation: 'save-svfade .18s .04s both' }} />
           <button type="button" onClick={() => this.pick()} style={{ position: 'absolute', left: '-14px', top: '764px', width: '132px', height: '60px', border: '0', borderRadius: '999px', background: '#ffffff', color: '#17131a', fontSize: '19px', fontWeight: 900, animation: 'save-svup .35s .45s ease-out both' }}>{allText}</button>
-          <button type="button" onClick={() => this.save()} disabled={!n} style={{ position: 'absolute', left: '130px', right: '-14px', top: '764px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: n ? '#ffffff' : 'rgba(255,255,255,0.45)', fontSize: '20px', fontWeight: 900, animation: 'save-svup .35s .5s ease-out both' }}><span role="status">{saveText}</span></button>
+          <button type="button" onClick={() => this.save()} disabled={!n} aria-disabled={this.saved || undefined} style={{ position: 'absolute', left: '130px', right: '-14px', top: '764px', height: '60px', border: '0', borderRadius: '999px', background: '#17131a', color: n ? '#ffffff' : 'rgba(255,255,255,0.45)', fontSize: '20px', fontWeight: 900, animation: 'save-svup .35s .5s ease-out both' }}><span role="status">{saveText}</span></button>
           <Bars nav={this.props.nav} on="#ffffff" off="rgba(255,255,255,0.35)" z={5} />
           <button type="button" aria-label="이전 카드로" onClick={goPrev} style={{ position: 'absolute', zIndex: 5, left: '-42px', top: '18px', width: '60px', height: '60px', border: '0', padding: '0', background: 'transparent', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4l-7 7 7 7" /></svg></button>
           <button type="button" data-nav="prev" tabIndex={-1} aria-hidden="true" onClick={goPrev} style={{ padding: '0', border: '0', background: 'transparent', position: 'absolute', left: '-42.5px', top: '70px', width: '172.5px', height: '774px', pointerEvents: 'none' }} />

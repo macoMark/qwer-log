@@ -16,8 +16,8 @@ import { startShots, passShot, stopShots } from './save';
 import { evenText } from './evenText';
 import './recap26.css';
 
-// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초. 노래 고르기는 저절로 넘기지 않는다(0).
-// 이미지 저장은 아무것도 고르지 않으면 시간이 다 됐을 때 리캡을 닫는다. body: 움직임이 끝나기를 기다리는 본편 카드
+// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 팬 유형만 5초. 노래 고르기는 저절로 넘기지 않는다(0).
+// 이미지 저장은 아무것도 고르지 않으면 시간이 다 됐을 때, 저장하면 3초 뒤에 리캡을 닫는다. body: 움직임이 끝나기를 기다리는 본편 카드
 const CARDS = [
   { id: 'warp', C: Warp, stay: 7 },
   { id: 'song', C: Song, stay: 0 },
@@ -26,7 +26,7 @@ const CARDS = [
   { id: 'type', C: Type, stay: 3, body: true },
   { id: 'city', C: City, stay: 3, body: true, when: d => d.cities.length > 0 },
   { id: 'distance', C: Distance, stay: 3, body: true, when: d => d.hasDistance },
-  { id: 'fan', C: Fan, stay: 3, body: true },
+  { id: 'fan', C: Fan, stay: 5, body: true },
   { id: 'gacha', C: Gacha, stay: 3, body: true },
   { id: 'keys', C: Keys, stay: 3, body: true },
   { id: 'end', C: End, stay: 3, body: true },
@@ -119,7 +119,7 @@ export default function Player({ d, onClose, start = 0 }) {
   }, []);
 
   const navs = useMemo(() => cards.map((c, k) => ({
-    index: k, total: cards.length, card: null, lift: null, held: false, again: false, prev: () => go(k - 1), next: () => go(k + 1), close: quit,
+    index: k, total: cards.length, card: null, lift: null, held: false, again: false, left: 0, prev: () => go(k - 1), next: () => go(k + 1), close: quit,
   })), [cards, go, quit]);
   useLayoutEffect(() => { navRef.current = navs; }, [navs]);
 
@@ -151,6 +151,11 @@ export default function Player({ d, onClose, start = 0 }) {
       if (n.again) {
         n.again = false;
         L.spent = 0;
+      }
+      // 남은 시간을 정해 준 카드(저장을 마친 화면)는 그만큼만 더 머문다
+      if (n.left) {
+        L.spent = stay - n.left;
+        n.left = 0;
       }
       // 본편 카드에서 아직 튀어나오거나 움직이는 것이 남았는지. 계속 흔들리는 장식은 세지 않는다
       const moving = () => body && el.getAnimations?.({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity);

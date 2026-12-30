@@ -1,5 +1,6 @@
 import Card, { Bars } from '../Card';
 import { img } from '../img';
+import { LOGO } from '../logo';
 import { FAN } from '../fanTypes';
 
 const CSS = `.r26 button{font-family:inherit;cursor:pointer}
@@ -102,7 +103,9 @@ export default class Fan extends Card {
               <div style={{ position: 'absolute', inset: '0', transformStyle: still ? 'flat' : 'preserve-3d', animation: spin }}>
                 {!still && (
                   <div aria-hidden="true" style={{ position: 'absolute', inset: '0', boxSizing: 'border-box', borderRadius: '16px', padding: '11px', background: 'linear-gradient(135deg, #ffd6ea, #ffe9a8, #c9f7d2, #bfe6ff, #e0cfff, #ffd6ea, #ffe9a8, #c9f7d2, #bfe6ff, #e0cfff, #ffd6ea)', transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
-                    <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', border: '3px solid #17131a', borderRadius: '9px', background: 'repeating-conic-gradient(#1b78d0 0 25%, #2f8fe6 0 50%) 0 0 / 66px 66px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: '\'Bagel Fat One\', \'Noto Sans KR\', sans-serif', fontWeight: 400, fontSize: '82px', color: '#ffe14a', WebkitTextStroke: '12px #17131a', paintOrder: 'stroke fill' }}>QWER</div>
+                    <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', border: '3px solid #17131a', borderRadius: '9px', background: 'repeating-conic-gradient(#1b78d0 0 25%, #2f8fe6 0 50%) 0 0 / 66px 66px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="212" height="232" viewBox="-53 -58 106 116" style={{ display: 'block', overflow: 'visible' }}><path d={LOGO} fill="#ffe14a" stroke="#17131a" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke" /></svg>
+                    </div>
                   </div>
                 )}
                 <div style={{ position: 'absolute', inset: '0', backfaceVisibility: 'hidden', boxSizing: 'border-box', borderRadius: '16px', padding: '11px', background: 'linear-gradient(135deg, #ffd6ea, #ffe9a8, #c9f7d2, #bfe6ff, #e0cfff, #ffd6ea, #ffe9a8, #c9f7d2, #bfe6ff, #e0cfff, #ffd6ea)', boxShadow: '0 22px 34px rgba(5,0,35,.55), inset 0 0 0 2px rgba(255,255,255,.75)' }}>

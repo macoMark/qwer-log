@@ -19,3 +19,6 @@ const TYPES = {
 
 // [이름, 글자색, 배경색]
 export const typeOf = event => TYPES[event.type] || [event.type, '#475569', '#e2e8f0']
+
+// 비공개 스케줄은 ASML 사내 행사 이틀뿐이다
+export const isPrivate = event => /^2026-asml-/.test(event.event_code)
