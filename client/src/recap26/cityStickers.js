@@ -46,41 +46,143 @@ const CITY=[
 // 비스듬히 비치는 비닐 광택. 저장할 때 스티커를 하나씩 그림으로 바꿀 수 있게 스티커마다 넣는다
 const gloss = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".42"></stop><stop offset=".38" stop-color="#ffffff" stop-opacity=".04"></stop><stop offset=".5" stop-color="#ffffff" stop-opacity=".2"></stop><stop offset=".6" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".1"></stop></linearGradient></defs>`;
 
-// 도시 수에 맞춰 줄을 나눈다. 스티커는 모두 같은 크기이고, 첫 줄과 끝 줄은 가죽 모서리를 피해 적게 넣는다
-const layout=(n,aw,ah)=>{let best;for(let r=1;r<=n&&r<=8;r++){const b=Math.floor(n/r),x=n-b*r,rows=Array(r).fill(b),mid=[...rows.keys()].sort((p,q)=>Math.abs(p-(r-1)/2)-Math.abs(q-(r-1)/2)||p-q);for(let i=0;i<x;i++)rows[mid[i]]++;const m=Math.max(...rows),s=Math.min(1.7,aw/m/98,ah/r/88);if(!best||s>best.s)best={s,rows,m}}
- const {rows,s}=best,out=[],ch=ah/rows.length;let k=0;rows.forEach((c,ri)=>{const cw=Math.min(aw/c,s*98*1.32);for(let i=0;i<c;i++,k++){const j=q=>{const v=Math.sin((k+1)*q)*43758.5453;return v-Math.floor(v)-.5};out.push({x:aw/2+(i-(c-1)/2)*cw+j(12.9)*cw*.08,y:ch*(ri+.5)+(c>1?(i%2?1:-1)*ch*.05:0)+j(78.2)*ch*.06,r:(k%2?1:-1)*(3+Math.abs(j(37.7))*10),s,ch,row:ri})}});return out};
+// 손으로 아무렇게나 붙인 것처럼 흩어 놓는다. 크기와 각도가 제각각이고 서로 겹치지만, 도시 이름은 가리지 않는다.
+// 같은 도시 목록이면 언제나 같은 모양이라 화면과 저장 이미지가 똑같다
+const dice = seed => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const mix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 
-// 캐리어의 (ax, ay)부터 aw x ah 안에 도시마다 하나씩. { name, i, x, y, w, h, r, box, svg }. i는 붙는 순서
-// 이름이 대부분 스티커 아래쪽에 있어서, 아랫줄을 먼저 그려 윗줄이 그 위에 오게 한다
-export function stickers(names, ax, ay, aw, ah) {
-  const list = names.map(n => CITY.findIndex(c => c[0] === n)).filter(i => i >= 0), f = v => +v.toFixed(1), seats = layout(list.length, aw, ah);
-  const size = (i, k) => {
-    const [, w, h] = CITY[list[i]], p = seats[i], z = Math.min(p.s * 1.05 * k, p.ch * 1.03 / h);
-    return [w * z, h * z];
-  };
-  const rows = [];
-  seats.forEach((p, i) => (rows[p.row] ||= []).push(i));
-  // 라스베이거스처럼 넓은 스티커가 옆 이름을 가리면 그 줄은 폭에 맞춰 다시 나누고, 그래도 좁으면 모두 조금씩 줄인다
-  const total = (row, k) => row.reduce((t, i) => t + size(i, k)[0], 0);
-  const tight = rows.filter(row => row.some((i, n) => n && (size(i, 1)[0] + size(row[n - 1], 1)[0]) / 2 - (seats[i].x - seats[row[n - 1]].x) > Math.min(size(i, 1)[0], size(row[n - 1], 1)[0]) * (row.some(q => CITY[list[q]][1] > 108) ? 0.04 : 0.14)));
-  let k = 1;
-  while (tight.some(row => total(row, k) * (1 - 0.06 * (row.length - 1) / row.length) > aw)) k -= 0.01;
-  tight.forEach(row => {
-    const gap = (aw - total(row, k)) / (row.length + 1);
-    let x = Math.max(0, gap);
-    const g = gap < 0 ? (aw - total(row, k)) / (row.length - 1) : gap;
-    row.forEach(i => {
-      const w = size(i, k)[0];
-      seats[i].x = x + w / 2;
-      x += w + g;
-    });
+// 얼굴이 있는 스티커는 얼굴도 이름처럼 가리지 않는다. 얼굴의 가운데와 반지름
+const FACE = { 진주: [51, 45, 20], 고양: [53, 38, 20] };
+
+// 스티커 하나의 판정 모양. 이름이 놓인 점들과 전체에 고르게 찍은 점들을 가운데 기준으로 둔다
+const model = ([city, w, h, shape, , art]) => {
+  const name = [], body = [];
+  for (const [, x, y, z, t] of art.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*? font-size="([\d.]+)"[^>]*>([^<]+)</g)) {
+    for (const u of [-0.48, -0.24, 0, 0.24, 0.48]) for (const v of [0.8, 0.4, 0.02]) name.push([+x + u * t.length * z * 0.95 - w / 2, y - v * z - h / 2]);
+  }
+  const [fx, fy, fr] = FACE[city] || [];
+  if (fr) for (const u of [-1, 0, 1]) for (const v of [-0.7, 0, 0.7]) name.push([fx + u * fr - w / 2, fy + v * fr - h / 2]);
+  for (const u of [-0.36, -0.12, 0.12, 0.36]) for (const v of [-0.34, 0, 0.34]) body.push([u * w, v * h]);
+  return { w, h, name, body, e: /^M3 [\d.]+a/.test(shape) ? 2 : /^M\d+ 3h/.test(shape) ? 4 : 3 };
+};
+
+const scatter = (list, aw, ah, again = 0) => {
+  const n = list.length, rnd = dice(list.reduce((t, c) => Math.imul(t, 31) + c + 1, n + again * 977)), ms = list.map(c => model(CITY[c]));
+  const area = ms.reduce((t, m) => t + m.w * m.h, 0), fill = n < 8 ? mix(0.85, 1.38, (n - 2) / 6) : mix(1.38, 1.34, (n - 8) / 24);
+  const s = Math.min(1.6, Math.sqrt(fill * aw * ah / area));
+  // 붙는 순서도 섞는다. 뒤에 붙은 것이 위에 올라온다
+  const order = [...list.keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const all = order.map(k => {
+    const m = ms[k], z = s * mix(0.86, 1.16, rnd()), r = (rnd() < 0.5 ? -1 : 1) * mix(6, 30, rnd());
+    return { k, m, z, r, x: (n > 1 ? mix(0.18, 0.82, rnd()) : 0.56) * aw, y: (n > 1 ? mix(0.14, 0.86, rnd()) : 0.44) * ah };
   });
-  return list.map((c, i) => {
-    const [name, w, h, shape, color, art] = CITY[c], p = seats[i], [sw, sh] = size(i, k), W1 = f(sw), H1 = f(sh), id = 'r26gl' + c;
-    const x = Math.max(W1 / 2, Math.min(aw - W1 / 2, p.x)), y = Math.max(H1 / 2, Math.min(ah - H1 / 2, p.y));
-    return {
-      name, i, row: p.row, x: f(ax + x - W1 / 2), y: f(ay + y - H1 / 2), w: W1, h: H1, r: f(p.r), box: `0 0 ${w} ${h}`,
-      svg: `${gloss(id)}<path d="${shape}" fill="${color}" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke"></path>${art}<path d="${shape}" fill="url(#${id})"></path>`,
-    };
-  }).sort((a, b) => b.row - a.row || a.i - b.i);
+  const turn = q => {
+    const a = q.r * Math.PI / 180;
+    q.c = Math.cos(a);
+    q.s = Math.sin(a);
+    q.hx = (Math.abs(q.m.w * q.c) + Math.abs(q.m.h * q.s)) * q.z * 0.48;
+    q.hy = (Math.abs(q.m.w * q.s) + Math.abs(q.m.h * q.c)) * q.z * 0.48;
+    q.far = Math.hypot(q.m.w, q.m.h) * q.z / 2;
+    q.name = q.m.name.map(([x, y]) => [(x * q.c - y * q.s) * q.z, (x * q.s + y * q.c) * q.z]);
+    q.body = q.m.body.map(([x, y]) => [(x * q.c - y * q.s) * q.z, (x * q.s + y * q.c) * q.z]);
+    return q;
+  };
+  all.forEach(turn);
+  const inside = (q, x, y) => {
+    const dx = x - q.x, dy = y - q.y;
+    if (dx * dx + dy * dy > q.far * q.far * 1.17) return 0;
+    const u = Math.abs(dx * q.c + dy * q.s) / (q.z * q.m.w * 0.56), v = Math.abs(dy * q.c - dx * q.s) / (q.z * q.m.h * 0.56);
+    if (u > 1 || v > 1) return 0;
+    return q.m.e === 2 ? +(u * u + v * v < 1) : q.m.e === 3 ? +(u * u * u + v * v * v < 1) : 1;
+  };
+  // 위에 붙은 up이 아래 것 lo의 점을 얼마나 가리는지
+  const hides = (up, lo, dots) => {
+    let t = 0;
+    for (const [x, y] of dots) t += inside(up, lo.x + x, lo.y + y);
+    return t / dots.length;
+  };
+  const pair = (lo, up) => {
+    const dx = up.x - lo.x, dy = up.y - lo.y;
+    if (dx * dx + dy * dy > (lo.far + up.far) ** 2) return 0;
+    const line = 9 * s; // 나란히 줄이 맞는 것도 피한다
+    const lost = hides(up, lo, lo.name);
+    return (lost && 5 + lost * 90) + Math.max(0, hides(up, lo, lo.body) - 0.1) * mix(40, 24, (n - 8) / 16) + Math.max(0, 1 - Math.abs(dx) / line) * 2 + Math.max(0, 1 - Math.abs(dy) / line) * 2.5;
+  };
+  const edge = q => (Math.max(0, q.hx - q.x - 8) + Math.max(0, q.x + q.hx - aw - 8) + Math.max(0, q.hy - q.y) + Math.max(0, q.y + q.hy - ah)) * 8; // 캐리어 밖으로 나가지 않게 한다
+  // 비어 있는 자리. 스티커가 적을 때는 한쪽에 몰려 있어도 둔다
+  const dots = [];
+  for (let y = 0; y < 11; y++) for (let x = 0; x < 9; x++) dots.push([(x + 0.5) / 9 * aw, (y + 0.5) / 11 * ah]);
+  const cover = dots.map(([x, y]) => all.reduce((t, q) => t + inside(q, x, y), 0)), bare = mix(0.3, 0.75, (n - 7) / 13);
+  const cost = i => all.reduce((t, q, j) => t + (j === i ? 0 : j < i ? pair(q, all[i]) : pair(all[i], q)), edge(all[i]));
+  // 몇 개 없을 때는 한쪽으로 너무 쏠리지 않게 한다
+  const lean = n < 6 ? 0.1 : 0;
+  let side = all.reduce((t, q) => t + q.x / n - aw / 2 / n, 0);
+  const steps = n < 2 ? 0 : 1200 + n * 220;
+  for (let k = 0; k < steps; k++) {
+    const i = Math.floor(rnd() * n), old = all[i], heat = (1 - k / steps) ** 2, reach = rnd() < 0.15 ? 150 : mix(5, 90, heat); // 갇힌 것은 가끔 멀리 옮겨 본다
+    const next = turn({ ...old, x: old.x + (rnd() - 0.5) * 2 * reach, y: old.y + (rnd() - 0.5) * 2 * reach, r: rnd() < 0.3 ? Math.max(-30, Math.min(30, old.r + (rnd() - 0.5) * 24)) : old.r });
+    const was = cost(i);
+    all[i] = next;
+    const tilt = side + (next.x - old.x) / n;
+    let d = cost(i) - was + lean * (Math.abs(tilt) - Math.abs(side));
+    const luck = rnd(), flips = [];
+    if (luck < Math.exp((9 - d) / (0.02 + 1.6 * heat))) {
+      dots.forEach(([x, y], q) => {
+        const f = inside(next, x, y) - inside(old, x, y);
+        if (!f) return;
+        flips.push([q, f]);
+        d += bare * ((cover[q] + f > 0 ? 0 : 1) - (cover[q] > 0 ? 0 : 1));
+      });
+    } else d = 99;
+    if (d <= 0 || luck < Math.exp(-d / (0.02 + 1.6 * heat))) {
+      flips.forEach(([q, f]) => { cover[q] += f; });
+      side = tilt;
+    } else all[i] = old;
+  }
+  // 그래도 이름이 가려진 것이 있으면 가린 것과 가려진 것을 가장 나은 자리로 옮기고, 자리가 없으면 조금 줄인다
+  for (let round = 0; round < 24; round++) {
+    const stuck = new Set();
+    all.forEach((lo, i) => {
+      for (let j = i + 1; j < n; j++) if (hides(all[j], lo, lo.name)) stuck.add(i).add(j);
+    });
+    if (!stuck.size) return all;
+    for (const i of stuck) {
+      let best = all[i], low = cost(i);
+      for (let t = 0; t < 40; t++) {
+        const old = all[i], reach = t % 3 ? 14 : 170;
+        all[i] = turn({ ...best, x: best.x + (rnd() - 0.5) * 2 * reach, y: best.y + (rnd() - 0.5) * 2 * reach, z: Math.max(Math.min(best.z, s * (round < 12 ? 0.76 : 0.6)), best.z * (round > 2 && t % 2 ? 0.95 : 1)) });
+        const c = cost(i);
+        if (c < low) [best, low] = [all[i], c];
+        else all[i] = old;
+      }
+      all[i] = best;
+    }
+  }
+  return again < 4 ? scatter(list, aw, ah, again + 1) : all; // 끝내 안 풀리면 처음부터 다시 섞는다
+};
+
+// 캐리어의 (ax, ay)부터 aw x ah 안에 도시마다 하나씩. { name, i, x, y, w, h, r, box, svg }. i는 붙는 순서이자 쌓이는 순서
+const made = new Map();
+export function stickers(names, ax, ay, aw, ah) {
+  const key = [names, ax, ay, aw, ah].join();
+  if (!made.has(key)) {
+    const list = names.map(n => CITY.findIndex(c => c[0] === n)).filter(i => i >= 0), f = v => +v.toFixed(1);
+    made.set(key, scatter(list, aw, ah).map(({ k, z, r, x, y }, i) => {
+      const [name, w, h, shape, color, art] = CITY[list[k]], id = 'r26gl' + list[k];
+      return {
+        name, i, x: f(ax + x - w * z / 2), y: f(ay + y - h * z / 2), w: f(w * z), h: f(h * z), r: f(r), box: `0 0 ${w} ${h}`,
+        svg: `${gloss(id)}<path d="${shape}" fill="${color}" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke"></path>${art}<path d="${shape}" fill="url(#${id})"></path>`,
+      };
+    }));
+  }
+  return made.get(key);
 }

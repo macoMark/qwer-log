@@ -11,16 +11,20 @@ const CSS = `.r26 button{font-family:inherit;cursor:pointer}
 @keyframes city-slap{0%{transform:scale(2.4) rotate(18deg);opacity:0}55%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.r26 *{animation-duration:.01s !important;animation-delay:0s !important;transition:none !important}}`;
 
+// 캐리어에서 스티커를 붙일 수 있는 자리
+const on = d => stickers(d.cities, 47.6, 118.9, 276.7, 335.3);
+
 // 다녀온 도시. 캐리어에 도시 스티커가 하나씩 모두 붙는다. 도시가 많을수록 스티커가 다 같이 작아진다
 export default class City extends Card {
-  static pics() {
+  static pics(d) {
+    on(d); // 자리를 정하는 데 시간이 걸려서 리캡을 여는 동안 미리 해 둔다
     return ['luggage', 'tag'].map(img);
   }
   constructor(props) {
     super(props);
     this.state = { step: props.still ? 2 : 0 };
     this.timers = [];
-    this.stickers = stickers(props.d.cities, 47.6, 118.9, 276.7, 335.3);
+    this.stickers = on(props.d);
   }
   componentDidMount() {
     if (this.props.still) return;
