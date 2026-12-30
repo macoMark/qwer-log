@@ -40,7 +40,7 @@ const events = [
     { date: '2026-04-25', title: '서울 히어로 락 페스티벌', location: '문화비축기지 (서울 마포)', lat: 37.571033, lng: 126.894163, type: 'festival', event_code: '2026-herorock-1', tags: ['festival', 'rockfest'], runtime: 40 },
     { date: '2026-04-27', title: "'CEREMONY' 쇼케이스", location: 'YES24 원더로크홀 (서울 신촌)', lat: 37.555474, lng: 126.936389, type: 'showcase', event_code: '2026-showcase-ceremony', tags: ['showcase', 'draw'], runtime: 90 },
     { date: '2026-04-29', title: 'MBC 쇼!챔피언 사전녹화', location: 'MBC 드림센터 (일산)', lat: 37.655544, lng: 126.770051, type: 'broadcast', event_code: '2026-broad-showchamp-1', tags: ['broadcast', 'draw', 'sanok'], runtime: 30 },
-    { date: '2026-04-30', title: '엠카운트다운', location: 'CJ ENM 센터 (서울 상암)', lat: 37.578396, lng: 126.891522, type: 'broadcast', event_code: '2026-broad-mcount-2', tags: ['broadcast', 'draw', 'sanok'], runtime: 30 },
+    { date: '2026-04-30', title: '엠카운트다운', location: 'CJ ENM 센터 (서울 상암)', lat: 37.578396, lng: 126.891522, type: 'broadcast', event_code: '2026-broad-mcount-2', tags: ['broadcast', 'live_ok'], runtime: 30 },
     { date: '2026-04-30', title: 'SBS 라디오 배성재의 텐 (쵸단, 마젠타)', location: 'SBS 목동 사옥 (서울 양천)', lat: 37.528911, lng: 126.873831, type: 'broadcast', event_code: '2026-broad-baeten-2', tags: ['broadcast', 'chodan', 'magenta', 'live_ok'], runtime: 60, note: '장소와 시간은 추정' },
     { date: '2026-05-01', title: "QWER 미니 4집 'CEREMONY' 팝업스토어", location: '타임스퀘어 3층 팝업스퀘어 (서울 영등포)', lat: 37.517209, lng: 126.904037, type: 'popup', event_code: '2026-popup-ceremony', tags: ['popup'], runtime: 0, note: '운영은 5/1~5/7. 첫날 날짜로 저장. 정해진 시간 없음' },
 

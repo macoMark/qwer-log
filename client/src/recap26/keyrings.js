@@ -24,7 +24,7 @@ export const LAB = {
 // 단계마다 필요한 횟수. 순서는 문구와 같다
 export const CR = {
   home: [1, 2, 3], launcher: [1, null, 2], guitar: [1, 2, 4], wrist: [1, 7, 18, 13], cap: [1, 4, 9, 7], suitcase: [1, 9, 27, 19], album: [1, 6, 17, 12],
-  camera: [1, 2, 5], tv: [1, 3, 6], mega: [1, 2, 3], cake: [1, 2, 5], bag: [1, 2, 4], clover: [1, 5, 30, 10], pad: [1, 2, 5], baseball: [1, null, 2],
+  camera: [1, 2, 4], tv: [1, 3, 7], mega: [1, 2, 3], cake: [1, 2, 5], bag: [1, 2, 4], clover: [1, 5, 29, 10], pad: [1, 2, 5], baseball: [1, null, 2],
   cal: [1, 15, null, 34], bus: [1, 5, null, 11], two: [1, 3, null, 5],
 };
 // 오프 횟수: 1번은 별, 10번부터는 10단위 숫자. [그림, 넘어야 하는 횟수, 문구, 색]
