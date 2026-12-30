@@ -215,7 +215,7 @@ button {
 .error { font-size: 13px; line-height: 1.5; font-weight: 700; color: #be185d; }
 .notes { margin: 22px 0 0; padding: 0 4px 0 20px; list-style: disc; font-size: 13px; line-height: 1.6; text-wrap: pretty; color: var(--gray); display: flex; flex-direction: column; gap: 4px; }
 .login { min-height: 100vh; min-height: 100dvh; padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; justify-content: center; }
-.login > img { width: 150px; height: auto; margin: 0 auto 32px; }
+.login > img { width: 200px; height: auto; margin: 0 auto 32px; }
 .login .in + .in { margin-top: 8px; }
 .login .card .error { margin-top: 12px; }
 .login .wide { margin-top: 14px; }
