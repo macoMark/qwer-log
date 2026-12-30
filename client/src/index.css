@@ -81,7 +81,7 @@ button {
 
 /* 출석체크 */
 .top { position: sticky; top: 0; z-index: 3; height: var(--top); display: flex; align-items: center; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 10px; background: var(--bg); }
-.top img { height: 36px; width: auto; }
+.top img { height: 30px; width: auto; }
 .top button { height: 38px; border-radius: 10px; font-size: 14px; font-weight: 800; }
 .ql .top button { padding: 0 16px; background: var(--pink); color: #ffffff; }
 .ql .top .logout { background: #ffffff; color: var(--gray); border: 1px solid #e2dde1; font-weight: 700; }
