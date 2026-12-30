@@ -100,7 +100,7 @@ const events = [
     { date: '2026-08-17', title: 'TFT WILD FANFEST in 더현대 서울', location: '더현대 서울 사운즈 포레스트 (여의도)', lat: 37.525964, lng: 126.928418, type: 'sponsor', event_code: '2026-tft-fanfest', tags: ['sponsor'], runtime: 55 },
     { date: '2026-08-21', title: '부산 국제코미디페스티벌 축하공연', location: '벡스코 오디토리움 (부산)', lat: 35.171571, lng: 129.136097, type: 'festival', event_code: '2026-busan-comedy', tags: ['festival'], runtime: 20 },
     { date: '2026-08-22', title: 'CASS COOL FESTIVAL', location: '서울랜드 (과천)', lat: 37.434091, lng: 127.020263, type: 'festival', event_code: '2026-cass', tags: ['festival'], runtime: 40 },
-    { date: '2026-08-27', title: 'K World Dream Awards', location: '킨텍스 제2전시장 (고양)', lat: 37.664738, lng: 126.74187, type: 'awards', event_code: '2026-kworld', tags: ['awards'], runtime: 10 },
+    { date: '2026-08-27', title: 'K World Dream Awards', location: '킨텍스 제2전시장 (고양)', lat: 37.664738, lng: 126.74187, type: 'awards', event_code: '2026-kworld', tags: ['awards', 'draw'], runtime: 10 },
     { date: '2026-08-28', title: 'NEWSIS K-EXPO AWARDS', location: '롯데호텔 서울 (서울 중구)', lat: 37.565228, lng: 126.980628, type: 'awards', event_code: '2026-newsis', tags: ['awards', 'live_ok'], runtime: 10 },
     { date: '2026-08-31', title: 'ASML KOREA MUSIC FESTIVAL 2026 1일차', location: '수원컨벤션센터 (수원)', lat: 37.285664, lng: 127.059443, type: 'sponsor', event_code: '2026-asml-1', tags: ['sponsor'], runtime: 40, note: '비공개 사내 행사. 시간은 셋리스트 곡 수로 추정' },
     { date: '2026-09-01', title: 'ASML KOREA MUSIC FESTIVAL 2026 2일차', location: '수원컨벤션센터 (수원)', lat: 37.285664, lng: 127.059443, type: 'sponsor', event_code: '2026-asml-2', tags: ['sponsor'], runtime: 40, note: '비공개 사내 행사. 시간은 셋리스트 곡 수로 추정' },
@@ -142,7 +142,7 @@ const events = [
     { date: '2026-12-20', title: 'HERO ROCK FESTIVAL 2026', location: '송도컨벤시아 (인천)', lat: 37.388356, lng: 126.648628, type: 'festival', event_code: '2026-herorock-2', tags: ['festival', 'rockfest'], runtime: 40 },
     { date: '2026-12-22', title: 'GS칼텍스 장충체육관 시구 & 공연', location: '장충체육관 (서울)', lat: 37.559047, lng: 127.005802, type: 'sponsor', event_code: '2026-gscaltex', tags: ['sponsor'], runtime: 40, note: '단체 시구+공연이라 행사로 분류' },
     { date: '2026-12-27', title: 'K-WONDER CONCERT BAND STAGE', location: 'NTSU Arena 린커우체육관 (타오위안)', lat: 25.035948, lng: 121.384691, type: 'overseas', event_code: '2026-kwonder', tags: ['overseas', 'over_fest', 'taipei'], runtime: 45 },
-    { date: '2026-12-29', title: 'SBS 라디오 두시탈출 컬투쇼 LIVE', location: 'SBS 목동 사옥 (서울 양천)', lat: 37.528911, lng: 126.873831, type: 'broadcast', event_code: '2026-broad-cultwo', tags: ['broadcast', 'live_ok'], runtime: 60, note: '방청객이 있는 라디오 공개방송이라 방송으로 분류. 장소와 시간은 추정' },
+    { date: '2026-12-29', title: 'SBS 라디오 두시탈출 컬투쇼 LIVE', location: 'SBS 목동 사옥 (서울 양천)', lat: 37.528911, lng: 126.873831, type: 'broadcast', event_code: '2026-broad-cultwo', tags: ['broadcast', 'draw', 'live_ok'], runtime: 60, note: '방청객이 있는 라디오 공개방송이라 방송으로 분류. 장소와 시간은 추정' },
     { date: '2026-12-31', title: 'Billboard Korea Night 2026', location: 'DDP 아트홀 1관 (서울)', lat: 37.567069, lng: 127.009899, type: 'festival', event_code: '2026-billboard-night', tags: ['festival'], runtime: 30 },
 ];
 

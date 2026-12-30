@@ -81,7 +81,7 @@ const KEYS = far => [
   ['home', has(/ENCORE in Seoul/)], ['launcher', has(/2ND WORLD TOUR 'ROCKATION' in Seoul/)], ['guitar', tagged('rockfest')], ['wrist', is('festival')],
   ['cap', is('univ_festival')], ['suitcase', is('overseas')], ['album', e => e.type === 'fansign' || e.tags.includes('over_fansign')], ['camera', tagged('sanok')],
   ['burger', has(/'행복해져라' 사전녹화/)], ['tv', live], ['mega', e => e.type === 'self_planned' && !live(e)], ['jeju', has(/제주 버스킹/)], ['cake', is('anniversary')],
-  ['bag', e => e.type === 'popup' || e.tags.includes('popup')], ['clover', e => e.tags.includes('draw') && !e.tags.includes('sanok') && e.type !== 'fansign' && e.type !== 'overseas'],
+  ['bag', e => e.type === 'popup' || e.tags.includes('popup')], ['clover', tagged('draw')],
   ['pad', has(/TFT|GSTAR|Riot/)], ['baseball', has(/시구/)], ['cal', e => weekday(e) && !live(e)], ['bus', far],
 ];
 
