@@ -116,7 +116,7 @@ test('출석률은 팬싸, 해외, 비공개 스케줄을 뺀 69개로 센다', 
 test('영상 목록의 일정이 모두 있다', async () => {
   const { videosOf } = await import('../src/videos.js');
   const all = E.map(e => [e, videosOf(e)]).filter(q => q[1].length);
-  assert.equal(all.length, 99);
+  assert.equal(all.length, 105);
   assert.ok(all.every(([, v]) => v.every(q => /^[\w-]{11}(&t=\d+s)?$/.test(q.id)) && new Set(v.map(q => q.name)).size === v.length && new Set(v.map(q => q.id)).size === v.length));
   assert.deepEqual(videosOf(E.find(e => e.title.includes('컬투쇼'))).map(q => q.name), ['공식 영상', '직캠 영상 1', '직캠 영상 2', '직캠 영상 3']);
 });

@@ -1,5 +1,6 @@
 // 일정마다 유튜브 영상: [공식 영상, 직캠 영상]. 공식은 QWER, 행사 주최, 방송국이 올린 것이다. 일정 시트의 영상 칸을 옮겨 적었다
 const VIDEOS = {
+  '2026-seoulcon': [[], ['gdk7ggTaNVw', 'OkB6aBDW-Qc']],
   '2026-rockation-macau': [['FSHFviPYY8A'], ['kXXEfRy7y-A']],
   '2026-rockation-kualalumpur': [['XSQctvZ0Hks'], ['gvdKkHZyqu8']],
   '2026-broad-baeten-1': [['PFraUv5fpkQ'], ['n6dFqg4DIcA']],
@@ -9,7 +10,9 @@ const VIDEOS = {
   '2026-dawards': [['54WCv-V0Aj4', 'T11gyNkES2U'], []],
   '2026-rockation-taipei-1': [['8WOdQFzz-j4'], ['5ruBOUBO_mA']],
   '2026-rockation-taipei-2': [['8WOdQFzz-j4'], ['_jKzYRYmRFY']],
+  '2026-rockation-fukuoka': [[], ['CMtMUmosiao', 'zKEmm2tbjBw']],
   '2026-rockation-osaka': [[], ['De-lRCDYeCM']],
+  '2026-rockation-tokyo': [[], ['ym_Av59VtW4']],
   '2026-broad-mcount-1': [['4gTASQPEm48'], []],
   '2026-rockation-singapore': [[], ['nLHlESYAots']],
   '2026-rockation-encore-1': [[], ['lTLFy6_cb4Q']],
@@ -57,10 +60,12 @@ const VIDEOS = {
   '2026-fansign-taipei-1': [[], ['uc4QOi0y0x4']],
   '2026-taipei-fubon': [[], ['ywUfGY3Xc_o']],
   '2026-univ-dima-1': [[], ['nKOmRNRm-4E']],
+  '2026-fansign-soundwave-2': [[], ['j4M-pllMj2k', 'GxZk2YA_4x0']],
   '2026-fansign-kpop-1': [[], ['OTGsb4JoNLw']],
   '2026-festival-weverse': [['sugxmvIRgXA'], ['sSV2ax62BNc']],
   '2026-fansign-beat-3': [[], ['nrhE1joIh8I']],
   '2026-kkbox': [['BD_fZIMuKgM'], []],
+  '2026-fansign-muse-4': [[], ['C23Raid7d1Q']],
   '2026-acon': [['Ye-w_pZ3NFw'], []],
   '2026-penta': [['uSycl5leB1k'], ['JgnLTSIiDaE']],
   '2026-jinju-m2': [[], ['XH58r6pQ8hc']],
@@ -99,6 +104,7 @@ const VIDEOS = {
   '2026-gscaltex': [['RWo9_kNdw5U'], ['96liUzEWdX0']],
   '2026-kwonder': [[], ['4by3a9pebgc']],
   '2026-broad-cultwo': [['Q3eS2T4E-aU'], ['XLK2rhJ8BKs', 'dtF8BQ0gaTI', 'vgujxylZ7QE']],
+  '2026-billboard-night': [[], ['AzPmIyR70Jc', 'd_imY00ET8I']],
 }
 
 const names = (name, ids) => ids.map((id, i) => ({ id, name: ids.length > 1 ? `${name} ${i + 1}` : name }))
