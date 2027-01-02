@@ -3,6 +3,8 @@
 const FT={BG:['Bagel Fat One',1,0],JN:['QL Jalnan',.88,0],PS:['QL Partial',.86,0],GS:['Gasoek One',.98,0],BH:['Black Han Sans',1.06,0],DH:['Do Hyeon',1.12,.6],JU:['Jua',1.08,.5],GG:['Gugi',1,1],YS:['Yeon Sung',1.2,1],HM:['Hahmlet',.98,.6,900],SD:['Single Day',1.14,1.3]};
 const FM={BH:'서울 오사카 포항 라스베이거스 과천',JU:'창원 방콕 경산 안성 하노이 쿠알라 룸푸르',JN:'부산 싱가포르 마카오 요코하마',DH:'도쿄 타이베이 원주 타오위안',GG:'인천 홍콩',HM:'진주 세종 ㄱ ㅏ ㅎ',BG:'고양 제주 가오슝',PS:'영암',YS:'전주 수원 후쿠 오카',GS:'대전',SD:'여수'};
 const FK={};for(const[k,v]of Object.entries(FM))for(const t of v.split(' '))FK[t]=k;
+// 다녀온 도시 이름에 쓰는 글꼴과 글자. 미리 받을 때 쓴다
+export const stickerFonts=cities=>Object.keys(FK).filter(t=>cities.some(c=>(c.name||c).includes(t))).map(t=>{const[n,,,w]=FT[FK[t]];return[`${w||400} 20px "${n}"`,t]});
 const T=(t,x,y,s,c='#ffffff',o='')=>{const k=FK[t];if(!k)throw 'font '+t;const[n,z,b,w]=FT[k];return `<text x="${x}" y="${y}" text-anchor="middle" font-family="'${n}', 'Noto Sans KR', sans-serif"${w?` font-weight="${w}"`:''} font-size="${+(s*z).toFixed(1)}" fill="${c}"${o||(b?` stroke="${c}" stroke-width="${b}" stroke-linejoin="round"`:'')}>${t}</text>`};
 const K='#17131a',O=` stroke="${K}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`,W='#ffffff';
 const P=(d,c,x='')=>`<path d="${d}" fill="${c}"${x}></path>`,L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"></path>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"></circle>`,E=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"></ellipse>`;

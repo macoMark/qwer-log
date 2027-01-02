@@ -1,53 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import Warp from './cards/Warp';
-import Song from './cards/Song';
-import Count from './cards/Count';
-import Month from './cards/Month';
-import Type from './cards/Type';
-import City from './cards/City';
-import Distance from './cards/Distance';
-import Fan from './cards/Fan';
-import Gacha from './cards/Gacha';
-import Keys from './cards/Keys';
-import End from './cards/End';
-import Thanks from './cards/Thanks';
-import Save from './cards/Save';
+import { cardsOf, fetchPic, loadFonts, loadStickerFonts, picsOf } from './deck';
 import { startShots, passShot, stopShots } from './save';
 import { evenText } from './evenText';
-import './recap26.css';
-
-// stay: 머무는 시간(초). 본편 카드는 상호작용과 움직임이 모두 끝난 뒤 3초, 도시와 팬 유형은 5초, 받은 키링은 한 쪽에 걸린 개수에 따라 3초에서 6초(Keys의 dwell). 노래 고르기는 저절로 넘기지 않는다(0).
-// 이미지 저장은 아무것도 고르지 않으면 시간이 다 됐을 때, 저장하면 3초 뒤에 리캡을 닫는다. body: 움직임이 끝나기를 기다리는 본편 카드
-const CARDS = [
-  { id: 'warp', C: Warp, stay: 7 },
-  { id: 'song', C: Song, stay: 0 },
-  { id: 'count', C: Count, stay: 3, body: true },
-  { id: 'month', C: Month, stay: 3, body: true },
-  { id: 'type', C: Type, stay: 3, body: true },
-  { id: 'city', C: City, stay: 5, body: true, when: d => d.cities.length > 0 },
-  { id: 'distance', C: Distance, stay: 3, body: true, when: d => d.hasDistance },
-  { id: 'fan', C: Fan, stay: 5, body: true },
-  { id: 'gacha', C: Gacha, stay: 3, body: true },
-  { id: 'keys', C: Keys, stay: 3, body: true },
-  { id: 'end', C: End, stay: 3, body: true },
-  { id: 'thanks', C: Thanks, stay: 3.95 },
-  { id: 'save', C: Save, stay: 10 },
-];
-
-// 그림 한 묶음 받기. 하나가 실패하거나 멈춰도 넘어간다
-const cache = new Map();
-const fetchPic = src => {
-  if (!cache.has(src)) {
-    cache.set(src, new Promise(done => {
-      const im = new Image();
-      im.onload = () => (im.decode ? im.decode().then(done, done) : done());
-      im.onerror = () => { cache.delete(src); done(); };
-      im.src = src;
-      setTimeout(done, 8000);
-    }));
-  }
-  return cache.get(src);
-};
 
 // 화면을 9:16으로 채운다. 더 길면 위아래를 검게 남기고, 더 짧으면 카드가 다 보이도록 줄인다
 function useScale() {
@@ -70,9 +24,10 @@ function useScale() {
   return k;
 }
 
-export default function Player({ d, onClose, start = 0 }) {
-  const cards = useMemo(() => CARDS.filter(c => !c.when || c.when(d)), [d]);
-  const pics = useMemo(() => cards.map(c => c.C.pics?.(d) || []), [cards, d]);
+// onLoad(받은 비율): 시작하기 전에 받은 만큼을 알린다. 1이면 시작했다
+export default function Player({ d, onClose, onLoad, start = 0 }) {
+  const cards = useMemo(() => cardsOf(d), [d]);
+  const pics = useMemo(() => cards.map(c => picsOf(c, d)), [cards, d]);
   const [{ i, old, keep, end }, setState] = useState({ i: start, old: -1, keep: -1, end: false });
   const [open, setOpen] = useState(false);
   const scale = useScale();
@@ -81,14 +36,18 @@ export default function Player({ d, onClose, start = 0 }) {
   const navRef = useRef([]);
   const live = useRef({ i: start, old: -1, spent: 0, page: 0, at: 0, end: false, loaded: new Set() });
   const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; });
+  const tell = useRef(onLoad);
+  useEffect(() => {
+    close.current = onClose;
+    tell.current = onLoad;
+  });
 
-  // 지금 카드와 다음 두 장의 그림만 받는다
+  // 한 카드의 그림을 모두 받는다
+  const pull = useCallback(n => Promise.all(pics[n].map(fetchPic)).then(() => live.current.loaded.add(n)), [pics]);
+  // 지금 카드와 다음 두 장의 그림을 먼저 받는다
   const load = useCallback(k => {
-    for (const n of [k, k + 1, k + 2]) {
-      if (pics[n]) Promise.all(pics[n].map(fetchPic)).then(() => live.current.loaded.add(n));
-    }
-  }, [pics]);
+    for (const n of [k, k + 1, k + 2]) if (pics[n]) pull(n);
+  }, [pics, pull]);
 
   const go = useCallback(to => {
     const L = live.current;
@@ -123,14 +82,21 @@ export default function Player({ d, onClose, start = 0 }) {
   })), [cards, go, quit]);
   useLayoutEffect(() => { navRef.current = navs; }, [navs]);
 
-  // 첫 카드의 그림과 글꼴이 오면 시작한다. 너무 오래 걸리면 기다리지 않는다
+  // 앞 카드 세 장의 그림과 글꼴이 오면 시작한다. 너무 오래 걸리면 기다리지 않는다. 나머지는 보는 동안 순서대로 받아 둔다
   useEffect(() => {
-    let on = true;
-    const fonts = document.fonts ? Promise.all(['400 40px "Bagel Fat One"', '400 30px "QL Jalnan"', '900 20px "Noto Sans KR"'].map(f => document.fonts.load(f, '가나다 QWER 2026').catch(() => {}))) : null;
-    load(live.current.i);
-    Promise.race([Promise.all([...pics[live.current.i].map(fetchPic), fonts]), new Promise(r => setTimeout(r, 6000))]).then(() => on && setOpen(true));
+    let on = true, n = 0;
+    const k = live.current.i, jobs = [loadFonts(), ...pics.slice(k, k + 3).flat().map(fetchPic)];
+    for (const job of jobs) job.then(() => on && tell.current?.(Math.min(0.99, ++n / jobs.length)));
+    load(k);
+    Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]).then(async () => {
+      if (!on) return;
+      setOpen(true);
+      tell.current?.(1);
+      loadStickerFonts(d);
+      for (let m = k + 3; on && m < pics.length; m++) await pull(m);
+    });
     return () => { on = false; };
-  }, [load, pics]);
+  }, [d, load, pics, pull]);
 
   useEffect(() => {
     if (!open) return undefined;

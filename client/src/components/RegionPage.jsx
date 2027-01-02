@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SIDO, loadHome, saveHome } from '../recap26/home'
 import { useBack } from '../useBack'
@@ -26,6 +26,12 @@ function RegionPage({ user }) {
       const box = el.parentElement
       box.scrollTop = el.offsetTop - (box.clientHeight - el.offsetHeight) / 2
     }
+  }, [])
+
+  // 고르는 동안 리캡을 미리 받아 둔다. 실패하면 리캡을 열 때 다시 받는다
+  useEffect(() => {
+    import('../recap26/Recap26').catch(() => {})
+    import('../recap26/deck').then(m => m.warm(), () => {})
   }, [])
 
   const start = () => {
