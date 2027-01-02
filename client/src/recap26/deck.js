@@ -45,7 +45,7 @@ export const fetchPic = src => {
       im.onload = () => (im.decode ? im.decode().then(done, done) : done());
       im.onerror = () => { cache.delete(src); done(); };
       im.src = src;
-      setTimeout(done, 8000);
+      setTimeout(done, 15000);
     }));
   }
   return cache.get(src);
@@ -61,7 +61,7 @@ export const loadFonts = () => {
   fonts ??= new Promise(done => {
     document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTS, onload: done, onerror: done }));
     setTimeout(done, 3000);
-  }).then(() => Promise.all(['400 40px "Bagel Fat One"', '400 30px "QL Jalnan"', '900 20px "Noto Sans KR"', '400 30px "Gasoek One"', '400 20px "Do Hyeon"', '400 30px "QL Partial"'].map(f => face(f, '가나다 QWER 2026'))));
+  }).then(() => Promise.all(['400 40px "Bagel Fat One"', '400 30px "QL Jalnan"', '900 20px "Noto Sans KR"', '400 30px "Gasoek One"', '400 20px "Do Hyeon"'].map(f => face(f, '가나다 QWER 2026'))));
   return fonts;
 };
 

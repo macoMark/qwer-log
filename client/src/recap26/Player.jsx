@@ -82,13 +82,15 @@ export default function Player({ d, onClose, onLoad, start = 0 }) {
   })), [cards, go, quit]);
   useLayoutEffect(() => { navRef.current = navs; }, [navs]);
 
-  // 앞 카드 세 장의 그림과 글꼴이 오면 시작한다. 너무 오래 걸리면 기다리지 않는다. 나머지는 보는 동안 순서대로 받아 둔다
+  // 앞 카드 세 장의 그림과 글꼴이 오면 시작한다. 6초가 지나면 첫 카드만 다 와도 시작하고, 15초가 지나면 기다리지 않는다
+  // 나머지는 보는 동안 순서대로 받아 둔다
   useEffect(() => {
     let on = true, n = 0;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
     const k = live.current.i, jobs = [loadFonts(), ...pics.slice(k, k + 3).flat().map(fetchPic)];
     for (const job of jobs) job.then(() => on && tell.current?.(Math.min(0.99, ++n / jobs.length)));
     load(k);
-    Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]).then(async () => {
+    Promise.race([Promise.all(jobs), Promise.all([wait(6000), loadFonts(), ...pics[k].map(fetchPic)]), wait(15000)]).then(async () => {
       if (!on) return;
       setOpen(true);
       tell.current?.(1);
