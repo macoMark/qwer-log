@@ -18,7 +18,7 @@ export default function Recap26({ user }) {
   const { state } = useLocation();
   const [home] = useState(() => loadHome(user));
   const [d, setD] = useState(null); // 결과. 출석이 없거나 불러오지 못하면 false
-  const [got, setGot] = useState(0); // 시작하기 전에 받은 비율. 1이면 시작했다
+  const [started, setStarted] = useState(false);
 
   // 보는 동안 숫자가 바뀌지 않게 열 때 한 번만 계산한다
   useEffect(() => {
@@ -52,8 +52,8 @@ export default function Recap26({ user }) {
   if (d === false) return <Navigate to="/" replace />;
   return (
     <>
-      {d && <Player d={d} onClose={close} onLoad={part => setGot(old => Math.max(old, part))} />}
-      {got < 1 && <Loading part={d ? 0.15 + got * 0.85 : 0.05} onClose={leave} />}
+      {d && <Player d={d} onClose={close} onStart={() => setStarted(true)} />}
+      {!started && <Loading onClose={leave} />}
     </>
   );
 }
