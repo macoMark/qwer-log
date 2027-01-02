@@ -95,7 +95,7 @@ const events = [
 
     // ── 8월 ──
     { date: '2026-08-08', title: '2026 진주 M2 페스티벌', location: '남강 둔치 (진주)', lat: 35.188817, lng: 128.077604, type: 'festival', event_code: '2026-jinju-m2', tags: ['festival'], runtime: 35 },
-    { date: '2026-08-14', title: '2026 전주 얼티밋 뮤직 페스티벌 (JUMF)', location: '전주대학교 인조잔디구장 (전주)', lat: 35.812765, lng: 127.089518, type: 'festival', event_code: '2026-jumf', tags: ['festival'], runtime: 40 },
+    { date: '2026-08-14', title: '2026 전주 얼티밋 뮤직 페스티벌 (JUMF)', location: '전주대학교 인조잔디구장 (전주)', lat: 35.812765, lng: 127.089518, type: 'festival', event_code: '2026-jumf', tags: ['festival', 'rockfest'], runtime: 40 },
     { date: '2026-08-16', title: '쵸단 KT WATER FESTIVAL 시구', location: '수원 KT위즈파크 (수원)', lat: 37.299821, lng: 127.008985, type: 'individual', event_code: '2026-sigu-chodan', tags: ['chodan'], runtime: 10 },
     { date: '2026-08-17', title: 'TFT WILD FANFEST in 더현대 서울', location: '더현대 서울 사운즈 포레스트 (여의도)', lat: 37.525964, lng: 126.928418, type: 'sponsor', event_code: '2026-tft-fanfest', tags: ['sponsor'], runtime: 55 },
     { date: '2026-08-21', title: '부산 국제코미디페스티벌 축하공연', location: '벡스코 오디토리움 (부산)', lat: 35.171571, lng: 129.136097, type: 'festival', event_code: '2026-busan-comedy', tags: ['festival'], runtime: 20 },
