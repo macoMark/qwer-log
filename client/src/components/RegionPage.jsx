@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SIDO, loadHome, saveHome } from '../recap26/home'
+import { prefetchRecap } from '../recap26/prefetch'
 import { useBack } from '../useBack'
 import { Check, Prev } from './icons'
 import Switch from './Switch'
@@ -28,11 +29,8 @@ function RegionPage({ user }) {
     }
   }, [])
 
-  // 고르는 동안 리캡을 미리 받아 둔다. 실패하면 리캡을 열 때 다시 받는다
-  useEffect(() => {
-    import('../recap26/Recap26').catch(() => {})
-    import('../recap26/deck').then(m => m.warm(), () => {})
-  }, [])
+  // 출석체크에서 미처 받지 못했으면 고르는 동안 받는다
+  useEffect(prefetchRecap, [])
 
   const start = () => {
     saveHome(user, none ? { none } : { sido: SIDO[s][0], name: SIDO[s][1][g][0] })

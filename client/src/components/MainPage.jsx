@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAttendance, useEvents } from '../attendance'
+import { prefetchRecap } from '../recap26/prefetch'
 import { local, session } from '../store'
 import { videosOf } from '../videos'
 import { isPrivate, typeOf } from './eventTypes'
@@ -228,6 +229,14 @@ function MainPage({ user, onLogout }) {
       any: events.some(e => attended.has(e.id)),
     }
   }, [events, attended, filter])
+
+  // 리캡을 열 수 있으면 화면이 다 뜬 뒤에 미리 받아 둔다. 데이터 절약을 켠 휴대폰에서는 받지 않는다
+  const early = year === 2026 && !!stats?.any
+  useEffect(() => {
+    if (!early || navigator.connection?.saveData) return undefined
+    const timer = setTimeout(prefetchRecap, 1000)
+    return () => clearTimeout(timer)
+  }, [early])
 
   const days = useMemo(() => {
     const out = []

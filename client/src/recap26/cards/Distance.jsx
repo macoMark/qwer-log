@@ -177,7 +177,7 @@ export default class Distance extends Card {
           </>)}
           <img src="/assets/r26/sneaker.webp" alt="" style={{ position: 'absolute', left: '0', top: '446px', width: '112px', height: '75px', filter: 'drop-shadow(0 7px 4px rgba(0,0,0,.5))', transform: `translateX(${sx}) rotate(${rot})`, transformOrigin: '50% 90%', opacity: so, animation: nudge }} />
           {fresh && (
-            <div aria-hidden="true" style={{ position: 'absolute', left: '158px', top: '436px', display: 'flex', alignItems: 'center', gap: '6px', ...TITLE, fontSize: '20px' }}>끌어보세요<svg width="34" height="26" viewBox="0 0 34 26"><path d="M2 13h26M19 3l11 10-11 10" fill="none" stroke="#17131a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+            <div aria-hidden="true" style={{ position: 'absolute', left: '114px', top: '447px', display: 'flex', alignItems: 'center', gap: '6px', ...TITLE, fontSize: '20px' }}>끌어보세요<svg width="34" height="26" viewBox="0 0 34 26"><path d="M2 13h26M19 3l11 10-11 10" fill="none" stroke="#17131a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
           )}
           {guess && (<>
             <input type="range" min="0" max="1000" step="1" value={val} aria-valuetext={`${km}km`} onInput={set} onChange={set} aria-label="다닌 거리 맞히기, 킬로미터" style={{ position: 'absolute', left: '14px', top: '440px', width: '388px', height: '90px', margin: '0', opacity: 0, pointerEvents: 'none' }} />
