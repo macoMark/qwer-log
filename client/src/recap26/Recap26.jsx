@@ -52,7 +52,7 @@ export default function Recap26({ user }) {
   if (d === false) return <Navigate to="/" replace />;
   return (
     <>
-      {d && <Player d={d} onClose={close} onLoad={setGot} />}
+      {d && <Player d={d} onClose={close} onLoad={part => setGot(old => Math.max(old, part))} />}
       {got < 1 && <Loading part={d ? 0.15 + got * 0.85 : 0.05} onClose={leave} />}
     </>
   );
