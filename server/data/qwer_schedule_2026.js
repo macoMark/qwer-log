@@ -70,7 +70,7 @@ const events = [
     { date: '2026-05-21', title: '대구가톨릭대 DAYDREAM 대학 축제', location: '대구가톨릭대학교 (경산)', lat: 35.911152, lng: 128.807728, type: 'univ_festival', event_code: '2026-univ-dcu-1', tags: ['univ'], runtime: 40 },
     { date: '2026-05-21', title: '경성대 LIBESTA 대학 축제', location: '경성대학교 (부산)', lat: 35.140661, lng: 129.098052, type: 'univ_festival', event_code: '2026-univ-kyungsung-1', tags: ['univ'], runtime: 40 },
     { date: '2026-05-22', title: '비트로드 팬사인회', type: 'fansign', event_code: '2026-fansign-beat-2', tags: ['fansign', 'draw'], runtime: 60 },
-    { date: '2026-05-23', title: 'PEAK FESTIVAL 난지한강공원', location: '난지한강공원 (서울)', lat: 37.566446, lng: 126.876861, type: 'festival', event_code: '2026-peak', tags: ['festival', 'rockfest'], runtime: 40 },
+    { date: '2026-05-23', title: 'PEAK FESTIVAL 난지한강공원', location: '난지한강공원 (서울)', lat: 37.566446, lng: 126.876861, type: 'festival', event_code: '2026-peak', tags: ['festival'], runtime: 40 },
     { date: '2026-05-23', title: '후즈팬스토어 팬사인회', type: 'fansign', event_code: '2026-fansign-whosfan-2', tags: ['fansign', 'draw'], runtime: 60 },
     { date: '2026-05-24', title: '슈퍼레이스 파크뮤직 페스티벌', location: '코리아 인터내셔널 서킷 (영암)', lat: 34.735234, lng: 126.414634, type: 'festival', event_code: '2026-superrace', tags: ['festival'], runtime: 45 },
     { date: '2026-05-25', title: '미니레코드 팬사인회', type: 'fansign', event_code: '2026-fansign-minirecord-3', tags: ['fansign', 'draw'], runtime: 60 },
